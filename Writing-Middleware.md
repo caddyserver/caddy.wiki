@@ -66,7 +66,7 @@ func Setup(c *Controller) (middleware.Middleware, error) {
 		// is started. Create and return your middleware
 		// struct here to ensure it gets the latest config.
 		// Return a pointer - very important!
-		return &MyType{
+		return &MyHandler{
 			Next: next,
 			// ...
 		}
