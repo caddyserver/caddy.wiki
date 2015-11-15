@@ -8,6 +8,6 @@ Please see [the Caddy website](https://caddyserver.com/docs) or the [README](htt
 
 ### This wiki is for developers
 
-The pages of this wiki serve as a guide for developers who would like to hack on the project or use its middleware in their own Go programs.
+The pages of this wiki serve as a guide for developers who would like to hack on the project or extend it by writing add-ons.
 
 All are invited to edit and improve this wiki.
