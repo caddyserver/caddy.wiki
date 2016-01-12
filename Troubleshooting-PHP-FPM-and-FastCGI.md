@@ -1,5 +1,7 @@
 Caddy supports PHP via [FastCGI](https://caddyserver.com/docs/fastcgi) directive. Many of our users are up and running with PHP with no hassle but there are some that run into issues. 
 
+This wiki focuses more on Caddy and installing/configuring PHP-FPM is assumed to be known by the user.
+
 These are some valuable troubleshooting tips.
 
 ## Enable Error Logging
