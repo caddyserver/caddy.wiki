@@ -42,7 +42,7 @@ Ensure PHP-FPM is running and listening on the specified unix socket. Double che
 Ensure the user running Caddy has read permission to the unix socket file.
 
 ## Rewrite
-PHP frameworks generally needs rewrite; either as a requirement or for clean urls. Update to Caddy 0.8.1, the version that introduced more powerful rewrite and [read the docs](https://caddyserver.com/docs/rewrite).
+PHP frameworks generally needs rewrite; either as a requirement or for clean urls. Update to Caddy 0.8.1, the version that introduced more powerful rewrites, then [read the docs](https://caddyserver.com/docs/rewrite).
 
 The format below would satisfy some of the popular frameworks.
 ```
