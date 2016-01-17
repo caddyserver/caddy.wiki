@@ -50,6 +50,12 @@ rewrite {
     to {path} {path}/ /index.php?url={uri}
 }
 ```
+Some frameworks require escaped version of the value to fit in as valid query parameter.
+```
+rewrite {
+    to {path} {path}/ /index.php?url={path_escaped}&{query}
+}
+```
 Or if the project is inside a subdirectory, use regex to capture the subpath.
 ```
 rewrite /subdirectory/ {
