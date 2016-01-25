@@ -11,8 +11,8 @@ We've made it easy for anyone who knows [Go](https://golang.org) to extend Caddy
 1. Create a Go package with a Setup function and, if writing middleware, an HTTP handler. [Example](https://github.com/abiosoft/hello-caddy/blob/master/hello.go).
 2. Test your code with the [caddydev](https://github.com/caddyserver/caddydev) tool, which runs Caddy with your package built in.
 3. To share your extension, [register it](https://github.com/caddyserver/buildsrv/blob/master/CONTRIBUTING.md) so it will appear on the Download page of the Caddy website.
-4. Deploy your extensions with [caddyext](https://github.com/caddyserver/caddyext).
 
+You can do your own Caddy builds with your new plugin using [caddyext](https://github.com/caddyserver/caddyext).
 
 To be fair, you should probably open an issue to state your intention to extend Caddy before starting. That will help prevent overlapping efforts and keep the project in-line with its goals.
 
