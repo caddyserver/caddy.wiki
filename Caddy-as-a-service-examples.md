@@ -32,7 +32,7 @@ WantedBy=multi-user.target
 
 ```
 chmod 644 /etc/systemd/system/caddy.service
-systemctl enable caddy
-systemctl start caddy
-systemctl status caddy
+systemctl enable caddy.service
+systemctl start caddy.service
+systemctl status caddy.service
 ```
