@@ -7,7 +7,7 @@ It is assumed that:
 * caddy user has rights to execute /opt/caddy/caddy
 * Caddyfile is located at /etc/caddy/Caddyfile
 * caddy user has read rights to /etc/caddy/Caddyfile
-* caddy user had write rights to /var/run/caddy/ 
+* caddy user has write rights to /var/run/caddy/ 
 
 ```
 vi /etc/systemd/system/caddy.service
