@@ -28,19 +28,20 @@ func (h *MyHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) (int, erro
 
 That's all there is to it. Put your middleware logic in the ServeHTTP method, and add any properties that your middleware may need to access to the struct type you defined your middleware to be.
 
-Be sure to use pointer receivers, and be careful of race conditions -- avoid state whenever possible.
+Be careful of race conditions -- avoid state whenever possible and use the Go race detector!
 
 ## Return Values and Writing Responses
 
 Oh yes, those pesky return values on `ServeHTTP()`. You read the documentation so you already know what they mean. But what does that imply for the behavior of your middleware?
 
-Some handlers are endpoints: they create a response and write it along with the status code to the client. Effectively, this terminates the chain. You wouldn't want to write a document out to the client and then tell the next handler in the chain, "Your turn to respond!" In that situation, you would *not* call Next().
+Basically, return a status code only if you did NOT write to the response body. If you DO write to the response body, return a status code of 0. Return an error value if your middleware encountered an error that you want logged. It is common to return an error status and an error value together, so that the error handler up the chain can write the correct error page.
 
-So you've written the response to the client and you aren't calling the next handler. What do you return? If your handler completed successfully (and wrote the response), simply return the status code you wrote and a nil error.
+The returned status code is not logged directly; rather, it tells middleware higher up the chain what status code to use if/when the response body is written. Again, return a 0 status if you've already written a body!
 
-But what if there was an error? If your handler fails and the client should receive an error response (HTTP status >= 400), your handler *should NOT* write anything—not even the status code—to the response. To handle errors consistently, the application or a dedicated error-handling middleware should take care of that (Caddy already has such middleware).
+The returned error value is used primarily for logging server-side. You should NOT handle errors (other than by returning) in your own middleware unless it is specifically designated as an error handler. Caddy already has special error handling middleware to do this for you.
 
-The status code return value is for the client's benefit, and the error return value is for the server's benefit. Since error values may be logged by the server, an error status doesn't always have to correspond with a non-nil error value (for example, a 404 error doesn't usually require an entry in the error log).
+It is common and correct, upon writing a successful (200 OK) response with a body, to `return 0, nil`. Sometimes, you may return an error status but no error value, for example, `return http.StatusNotFound, nil`. This tells other middleware that you want to write a 404 status code but there is no need to log an error. Conversely, you may also `return 0, err` if you already wrote an error message to the response but still want the error logged (useful when writing JSON APIs).
+
 
 ## Integrating with Caddy
 
