@@ -36,3 +36,7 @@ systemctl enable caddy.service
 systemctl start caddy.service
 systemctl status caddy.service
 ```
+
+### FreeBSD rc.d
+
+Example for an init script on FreeBSD: https://gist.github.com/dprandzioch/f3a0bc4ebde3efd5c2a4
