@@ -10,6 +10,8 @@ Here's a basic example:
 caddy.AppName = "Sprocket"
 caddy.AppVersion = "1.2.3"
 
+// Always load the Caddyfile with this function. It ensures
+// the Caddyfile is properly loaded after restarts.
 caddyfile, err := caddy.LoadCaddyfile(myLoader)
 if err != nil {
 	log.Fatal(err)
