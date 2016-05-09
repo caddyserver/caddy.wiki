@@ -4,10 +4,12 @@ It is assumed that:
 
 * system user/group "caddy" exists
 * caddy binary is located at /opt/caddy/caddy
+* if applicable, caddy binary can bind to low ports (e.g. `sudo setcap 'cap_net_bind_service=+ep' /opt/caddy/caddy`)
 * caddy user has rights to execute /opt/caddy/caddy
 * Caddyfile is located at /etc/caddy/Caddyfile
 * caddy user has read rights to /etc/caddy/Caddyfile
-* caddy user has write rights to /var/run/caddy/ 
+* caddy user has write rights to /var/run/caddy/
+* if applicable, caddy user has write rights to any log files generated as specified in the Caddyfile
 
 ```
 vi /etc/systemd/system/caddy.service
