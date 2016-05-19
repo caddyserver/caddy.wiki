@@ -1,6 +1,8 @@
 ### systemd
 
-Please see [dist/init/linux-systemd](/mholt/caddy/tree/master/dist/init/linux-systemd) for the most recent complete systemd unit file and how to install it.
+Please see [dist/init/linux-systemd](/mholt/caddy/tree/master/dist/init/linux-systemd) for the most recent complete *systemd unit file* and how to install it.
+
+You will need *systemd* version ≥229!
 
 ### FreeBSD rc.d
 
