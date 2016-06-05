@@ -6,7 +6,7 @@ $ caddy -quic
 
 Sites that you serve with TLS will be shuttled over the wire by QUIC.
 
-As for the client-side, you will probably have to run Chrome with special parameters. On a Mac (replace YOUR_SITE with your site's hostname and HTTPS port):
+As for the client-side, you will probably have to run Chrome with special parameters. On a Mac (replace YOUR_SITE with your site's hostname):
 
 ```
 $ /Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome \
