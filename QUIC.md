@@ -4,6 +4,8 @@ Caddy 0.9 has experimental QUIC support, powered by [lucas-clemente/quic-go](htt
 $ caddy -quic
 ```
 
+**(Note: Caddy 0.9 is not yet available; you will have to [build from source using the 0.9-wip branch](https://github.com/mholt/caddy/tree/0.9-wip).)**
+
 Sites that you serve with TLS will be shuttled over the wire by QUIC.
 
 As for the client-side, you will probably have to run Chrome with special parameters. On a Mac (replace YOUR_SITE with your site's hostname):
