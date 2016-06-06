@@ -2,7 +2,7 @@
 
 You can customize how Caddy loads the Caddyfile. This is useful if you manage your server configuration with external tools or services and you want to get the Caddyfile from them dynamically. If you play your cards right, you can even have Caddy reload the Caddyfile when it changes upstream.
 
-All you have to do is implement the [caddy.Loader](https://godoc.org/github.com/mholt/caddy#Loader) interface and register your plugin.
+All you have to do is implement the [caddy.Loader](https://godoc.org/github.com/mholt/caddy#Loader) interface and register your plugin with a unique name.
 
 Here's a skeleton:
 
