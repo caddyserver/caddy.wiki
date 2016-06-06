@@ -1,3 +1,5 @@
+**[Join the Caddy Community Forum](https://forum.caddyserver.com) to chat with other Caddy developers!**
+
 This page describes how to write a plugin that registers a new directive for the Caddyfile.
 
 Directives can do things like run code when the server starts or shuts down, change server configuration, etc. For example, a common thing is to use a directive to configure and inject a middleware handler into an HTTP server.
