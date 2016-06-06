@@ -4,7 +4,7 @@ Caddy 0.9 has experimental QUIC support, powered by [lucas-clemente/quic-go](htt
 $ caddy -quic
 ```
 
-**(Note: Caddy 0.9 is not yet available; you will have to [build from source using the 0.9-wip branch](https://github.com/mholt/caddy/tree/0.9-wip).)**
+**(Note: Caddy 0.9 is not yet available; you will have to build from source.)**
 
 Sites that you serve with TLS will be shuttled over the wire by QUIC.
 
