@@ -34,3 +34,10 @@ So if you want to write a Caddyfile loader to hook into etcd, for instance, make
 You can set a default Caddyfile loader for times when no other loader returns a Caddyfile. To do this, simply call `caddy.SetDefaultCaddyfileLoader()` instead of `caddy.RegisterCaddyfileLoader()`. Note that this will overwrite any previous, default loader.
 
 If the default loader does not return any Caddyfile input, Caddy will ask the server type for a default input. If the server type does not specify a default input, a blank Caddyfile will be assumed.
+
+
+## Dynamic Reloads
+
+A Caddyfile loader may be written so that Caddy reloads and applies the new Caddyfile when it changes. The implementation details vary widely, but you can cause Caddy to reload with the new Caddyfile like so:
+
+(TODO)
