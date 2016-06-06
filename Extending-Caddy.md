@@ -49,7 +49,7 @@ import _ "your/plugin/package/path/here"
 
 Learn how to write a specific kind of Caddy plugin.
 
-- A new directive for the Caddyfile
+- [A new directive for the Caddyfile](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Directives)
 - A middleware for the HTTP server
 - A different way to load the Caddyfile
 - An entire server type
