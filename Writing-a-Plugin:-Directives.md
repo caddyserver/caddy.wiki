@@ -60,7 +60,7 @@ gizmo foobar
 
 We can get the value of the first argument ("foobar") like so:
 
-```
+```go
 for c.Next() {
 	if !c.NextArg() {
 		return c.ArgErr()
