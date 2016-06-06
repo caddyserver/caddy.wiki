@@ -1,4 +1,4 @@
-**[Join the Caddy Community Forum](https://forum.caddyserver.com)** to chat with other Caddy developers!**
+**[Join the Caddy Community Forum](https://forum.caddyserver.com) to chat with other Caddy developers!**
 
 Caddy can be extended with _plugins_.
 
