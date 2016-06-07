@@ -52,7 +52,7 @@ Learn how to write a specific kind of Caddy plugin.
 - [A new directive for the Caddyfile](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Directives)
 - [A middleware for the HTTP server](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-HTTP-Middleware)
 - [A different way to load the Caddyfile](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Caddyfile-Loader)
-- An entire server type
+- [An entire server type](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Server-Type)
 - A DNS provider for ACME's DNS challenge
 
 
