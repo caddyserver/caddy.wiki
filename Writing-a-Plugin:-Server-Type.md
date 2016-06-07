@@ -1,0 +1,56 @@
+**[Join the Caddy Community Forum](https://forum.caddyserver.com) to chat with other Caddy developers!**
+
+Caddy ships with an HTTP server, but you can implement other server types and plug them into Caddy. Other server types could be mail, DNS, TCP, something else used internally, etc.
+
+_To Caddy, the notion of a server is anything that can `Listen()` and `Serve()`. What that means and how that works is up to you. Feel free to be creative and liberal with this idea._
+
+At a high level, plugging in a server type is very easy, using the [caddy.RegisterServerType()](https://godoc.org/github.com/mholt/caddy#RegisterServerType) function. You pass in the name of the server type and a [caddy.ServerType](https://godoc.org/github.com/mholt/caddy#ServerType) struct describing it.
+
+Here's a (somewhat simplified) example of how the HTTP server does it:
+
+```go
+import "github.com/mholt/caddy"
+
+func init() {
+	caddy.RegisterServerType("http", caddy.ServerType{
+		Directives: directives,
+		DefaultInput: func() caddy.Input {
+			return caddy.CaddyfileInput{
+				Contents:       []byte(fmt.Sprintf("%s:%s\nroot %s", Host, Port, Root)),
+				ServerTypeName: "http",
+			}
+		},
+		NewContext: newContext,
+	})
+}
+```
+
+As you can see, server types consist of a name ("http"), a list of directives, a default Caddyfile input (optional, but recommended), and a context. We'll talk about each of these now.
+
+### Directives
+
+Each server type gets to define which directives it recognizes and in what order they should be executed. This is simply a list of strings, where each string is the name of a directive:
+
+```go
+var directives = []string{
+	"dir1",
+	"dir2",
+	"etc",
+}
+```
+
+In most server types, the execution order matters significantly, so directives will not be executed if they are not in this list.
+
+### Default Caddyfile Input
+
+This is optional, but highly recommended in case you would rather not default to a blank Caddyfile. What this means for your server type is up to you. But you can return an instance of [caddy.CaddyfileInput](https://godoc.org/github.com/mholt/caddy#CaddyfileInput) to satisfy this function. Caddy will call your function only if it is needed.
+
+### Context
+
+Caddy tries to avoid as much global state as possible. When Caddy loads, parses, and executes a Caddyfile, it does so in a scope called an [Instance](https://godoc.org/github.com/mholt/caddy#Instance) so that a group of servers can be managed individually and multiple server types can be started in the same process.
+
+Each time Caddy goes through this startup phase, it will create a new caddy.Instance and Caddy will ask your server type for a new [caddy.Context](https://godoc.org/github.com/mholt/caddy#Context) value so that it can execute your server's directives without sharing global state. Read the godoc for caddy.Context for more information.
+
+Ultimately, your goal is to make it so that `MakeServers()` returns a list of servers that Caddy can use. How you do that is entirely up to you. The HTTP server keeps a map of configs in its context and has an exported function, `GetConfig(key string)` that gets a config for a certain site, designated by the key that is passed in. The config, in turn, store the list of middleware, etc -- all the information needed to set up a site. Each directive's action calls that function because each directive is passed the key. Then all `MakeServers()` has to do is combine those site configs into server instances and return them. (Server instances are types on which you can call `Listen()` and `Serve()`.)
+
+(TODO: Expand this guide with more information...)
