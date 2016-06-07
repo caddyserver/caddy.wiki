@@ -53,7 +53,7 @@ Learn how to write a specific kind of Caddy plugin.
 - [A middleware for the HTTP server](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-HTTP-Middleware)
 - [A different way to load the Caddyfile](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Caddyfile-Loader)
 - [An entire server type](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Server-Type)
-- A DNS provider for ACME's DNS challenge
+- [A DNS provider for ACME's DNS challenge](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-DNS-Provider)
 
 
 **Don't forget: the best documentation is the [godoc](https://godoc.org/github.com/mholt/caddy) and the code itself!**
