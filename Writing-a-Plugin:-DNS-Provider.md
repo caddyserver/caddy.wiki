@@ -39,6 +39,8 @@ func NewDNSProvider(credentials ...string) (acme.ChallengeProvider, error) {
 }
 ```
 
+Note that we do not plug the DNS provider directly into the `caddy` package; we plug it into `caddytls`.
+
 You can see all of the officially-supported adapters at [caddyserver/dnsproviders](https://github.com/caddyserver/dnsproviders). If you've written a DNS provider, please feel free to submit a pull request to adapt it for use with Caddy!
 
 Once your provider is plugged in, you can use it in the Caddyfile:
