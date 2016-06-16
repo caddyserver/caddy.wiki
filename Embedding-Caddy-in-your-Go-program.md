@@ -31,7 +31,8 @@ You can also restart Caddy:
 ```go
 // On Unix systems, you get graceful restarts.
 // To use same Caddyfile, just pass in nil.
-err = instance.Restart(newCaddyfile)
+// Be sure to replace the old instance with the new one!
+instance, err = instance.Restart(newCaddyfile)
 if err != nil {
 	log.Fatal(err)
 }
