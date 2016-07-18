@@ -87,3 +87,5 @@ import _ "your/plugin/package/here"
 ```
 
 That's it! Build caddy with your plugin, then write a Caddyfile with your new directive to see it in action.
+
+*If you are writing an HTTP middleware, [continue to the next page](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-HTTP-Middleware).*
