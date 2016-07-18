@@ -12,11 +12,11 @@ In this tutorial, you will learn:
 
 ## How HTTP Middleware Works in Caddy
 
-Check out the [godoc for the httpserver package](http://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver) The two most important types are [httpserver.Handler](https://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver#Handler) and [httpserver.Middleware](https://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver#Middleware).
-
-Middleware is a way to chain one handler to another.
+Check out the [godoc for the httpserver package](http://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver). The two most important types are [httpserver.Handler](https://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver#Handler) and [httpserver.Middleware](https://godoc.org/github.com/mholt/caddy/caddyhttp/httpserver#Middleware).
 
 Handler is a function that actually handles an HTTP request.
+
+Middleware is a way to chain one handler to another.
 
 Caddy will do all the bookkeeping of setting up an HTTP server for you, but you need to implement these two types.
 
