@@ -29,7 +29,7 @@ Handlers are usually a struct with at least one field, the next Handler in the c
 
 ```go
 type MyHandler struct {
-	Next middleware.Handler
+	Next httpserver.Handler
 }
 ```
 
