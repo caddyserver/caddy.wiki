@@ -7,8 +7,11 @@ This wiki is for developers. If you are trying to learn how to use Caddy, please
 
 ## Menu
 
-- [How to write a Caddy plugin](https://github.com/mholt/caddy/wiki/Extending-Caddy)
+### Writing Caddy Plugins
+
+1. [How to write a Caddy plugin](https://github.com/mholt/caddy/wiki/Extending-Caddy)
+2. [How to publish your plugin to the Caddy website](https://github.com/mholt/caddy/wiki/Publishing-a-Plugin-to-the-Download-Page)
+
+### Other Topics
 - [Try QUIC](https://github.com/mholt/caddy/wiki/QUIC)
 - [Troubleshoot PHP-FPM](https://github.com/mholt/caddy/wiki/Troubleshooting-PHP-FPM-and-FastCGI)
-
-Or just see any of the links to the right that interest you.
