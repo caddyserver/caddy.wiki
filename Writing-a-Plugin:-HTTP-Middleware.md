@@ -1,4 +1,4 @@
-**[Join the Caddy Community Forum](https://forum.caddyserver.com) to chat with other Caddy developers!**
+**[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 This page describes how to write a plugin that adds middleware to the HTTP server.
 
