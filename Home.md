@@ -14,8 +14,8 @@ This wiki is for developers. If you are trying to learn how to use Caddy, please
 
 ### Community
 
-- [Forum](https://forum.caddyserver.com)
-- [Contributing Guide](https://github.com/mholt/caddy/blob/master/CONTRIBUTING.md)
+- [Forum](https://caddy.community)
+- [Contributing Guide](https://github.com/mholt/caddy/blob/master/.github/CONTRIBUTING.md)
 - [Slack](https://caddyserver.slack.com) (requires active [Sponsorship](https://caddyserver.com/pricing#sponsorship) or [Engineering Package](https://caddyserver.com/pricing#engineering-package) subscription)
 
 ### Other Topics
