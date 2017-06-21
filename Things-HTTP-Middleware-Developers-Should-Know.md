@@ -1,6 +1,6 @@
 *Article is a WIP*
 
-- Use `httpserver.Path` to compare base paths to know whether your handler should handle the request
+- Use `httpserver.Path` to compare base paths to know whether your handler should handle the request (for example: `httpserver.Path(r.URL.Path).Matches(myHandler.BasePath)`)
 - Don't touch the file system using a path from the request directly, because doing so is vulnerable to path traversal attacks. Instead:
     - To open a file, use `http.Dir` (standard lib)
     - For anything else, use `httpserver.SafePath` to get a sanitized path
