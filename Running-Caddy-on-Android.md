@@ -13,7 +13,7 @@ curl https://getcaddy.com | bash
 You can use `-s` to get Caddy with plugins:
 
 ```bash
-curl https://getcaddy.com | bash -s ipfilter,jwt
+curl https://getcaddy.com | bash -s http.ipfilter,http.jwt
 ```
 
 Allow the download a minute to start after submitting the command.
