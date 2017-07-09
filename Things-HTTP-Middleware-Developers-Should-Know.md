@@ -13,5 +13,5 @@
 
 **For plugin authors in general (TODO: move to separate article when we get enough content):**
 
-- Plugins _may_ vendor their dependencies _as long as_ they do not export vendored types (i.e. they do not share vendored types with Caddy or with any other plugin). See https://github.com/mattfarina/golang-broken-vendor for why this is bad.
+- Plugins _may_ vendor their dependencies _as long as_ they do not export vendored types (i.e. they do not share vendored types with Caddy or with any other plugin). See https://github.com/mattfarina/golang-broken-vendor for why this is bad. (NOTE/TODO: Until Go 1.9 is released, plugins should only vendor deps that pass the Caddy build checks, such as `test -race` and `vet`. Because Go 1.8- tooling does not ignore the vendor/ directory...)
 - Do NOT vendor `github.com/mholt/caddy` OR any of the packages in that repository OR any packages your plugin "registers" with if they also plug into Caddy. Doing so will cause your plugin to register with the vendored copy instead of the "main" package where the compilation originates.
