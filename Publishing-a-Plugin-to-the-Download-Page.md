@@ -51,4 +51,6 @@ Deploys take a while, even 10-15 minutes. You will be notified via email (or in 
 
 At any time, you may log in to the Developer Portal and update your plugin's description, examples, and links. You can also deploy new versions at will. Please keep your plugin up-to-date! Users can see how long ago the last update was. Also please ensure that the examples are concise, useful, informative, and accurate at all times.
 
+**Do not reset the commit history of your repo once it has been published.** The build server will not be able to `git pull` your changes if the commits are not found. There is not currently a way for you to remove the build server's cache of your repo if this happens. If you absolutely have to reset your repository, contact the Caddy maintainers to have them remove the folder on the build server.
+
 Thank you for publishing a plugin! Hope you enjoy being a part of the community.
