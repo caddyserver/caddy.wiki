@@ -42,6 +42,19 @@ Ensure PHP-FPM is running and listening on the specified unix socket. Double che
 
 Ensure the user running Caddy has read permission to the unix socket file.
 
+## Permission denied
+Sample error:
+```
+[ERROR 502 /info.php] dial unix /var/run/php5-fpm.sock: connect: permission denied
+```
+
+This error occurs if you are not running caddy as the `www-data` user. To fix it change `/etc/php5/fpm/pool.d/www.conf` or `/etc/php/7.0/fpm/pool.d/www.conf`, depending on your version and change the user:
+
+```
+listen.owner = caddy
+listen.group = caddy
+```
+
 ## Rewrite
 PHP frameworks generally needs rewrite; either as a requirement or for clean urls. Update to Caddy 0.8.1, the version that introduced more powerful rewrites, then [read the docs](https://caddyserver.com/docs/rewrite).
 
