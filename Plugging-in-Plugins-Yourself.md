@@ -4,7 +4,7 @@ You can build Caddy from source and plug in plugins without having to use the bu
 $ go get github.com/mholt/caddy/caddy
 ```
 
-It will be saved in a subfolder of `$GOPATH/src`. (Default GOPATH is $HOME/go`).
+It will be saved in a subfolder of `$GOPATH/src`. (Default GOPATH is `$HOME/go`).
 
 Simply open `caddy/caddymain/run.go` and add an import at the top of the file, to the package of the plugin you're installing:
 
