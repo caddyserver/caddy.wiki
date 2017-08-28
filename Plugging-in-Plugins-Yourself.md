@@ -23,13 +23,7 @@ For example, to plug in the http.git plugin:
 Then on the command line in that same folder, run:
 
 ```bash
-$ ./build.bash
+$ go run build.go
 ```
 
-This bash script preserves version information. But on Windows:
-
-```bash
-go build
-```
-
-will have to do. The custom binary will be saved in that folder as `caddy` which you can run.
+The custom binary will be saved in that folder as `caddy` which you can run.
