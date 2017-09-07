@@ -48,4 +48,59 @@ if err != nil {
 }
 ```
 
+Here is another example which loads the Caddyfile for your application from the current directory:
+
+```go
+package main
+
+import (
+	"io/ioutil"
+	"log"
+	"os"
+
+	"github.com/mholt/caddy"
+	_ "github.com/mholt/caddy/caddyhttp"
+)
+
+func init() {
+	// configure default caddyfile
+	caddy.SetDefaultCaddyfileLoader("default", caddy.LoaderFunc(defaultLoader))
+}
+
+func main() {
+	caddy.AppName = "Sprocketplus"
+	caddy.AppVersion = "1.2.3"
+
+	// load caddyfile
+	caddyfile, err := caddy.LoadCaddyfile("http")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// start caddy server
+	instance, err := caddy.Start(caddyfile)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	instance.Wait()
+}
+
+// provide loader function
+func defaultLoader(serverType string) (caddy.Input, error) {
+	contents, err := ioutil.ReadFile(caddy.DefaultConfigFile)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return caddy.CaddyfileInput{
+		Contents:       contents,
+		Filepath:       caddy.DefaultConfigFile,
+		ServerTypeName: serverType,
+	}, nil
+}
+```
+
 Please be sure to refer to the godoc for the caddy package for up-to-date information. Good luck!
