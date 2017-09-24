@@ -28,5 +28,5 @@ You can download Caddy with caddy-service plugin already embedded on it.
 1. [Download Caddy](https://caddyserver.com/download) with caddy-service (hook.service option).
 2. Install and start Caddy as a service.
 
-`caddy -service install [caddyOptions]`
+`caddy -service install [caddyOptions]` 
 `caddy -service start`
