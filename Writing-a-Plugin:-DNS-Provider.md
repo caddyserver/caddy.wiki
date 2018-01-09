@@ -13,7 +13,6 @@ import (
 	"errors"
 
 	"github.com/mholt/caddy/caddytls"
-	"github.com/xenolf/lego/acme"
 	"github.com/xenolf/lego/providers/dns/myprovider"
 )
 
@@ -27,7 +26,7 @@ func init() {
 // len(0): use credentials from environment
 // len(2): credentials[0] = API user
 //         credentials[1] = API key
-func NewDNSProvider(credentials ...string) (acme.ChallengeProvider, error) {
+func NewDNSProvider(credentials ...string) (caddytls.ChallengeProvider, error) {
 	switch len(credentials) {
 	case 0:
 		return myprovider.NewDNSProvider()
