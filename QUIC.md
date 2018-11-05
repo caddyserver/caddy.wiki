@@ -34,7 +34,7 @@ However the initial connection will still happen over TCP untill the first HTTP 
 
 ### Test-Server
 
-gQUIC Test-Server and Version Checker: [henrock.net/quic](https://www.henrock.net/quic).
+gQUIC Test-Server and Version Checker: [hnrk.io/quic](https://hnrk.io/quic/).
 
 ### Troubleshooting
 
