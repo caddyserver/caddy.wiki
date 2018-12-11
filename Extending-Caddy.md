@@ -15,6 +15,7 @@ There are different kinds of plugins you can write:
 - **[DNS Provider](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-DNS-Provider)** - Make ACME's DNS challenge compatible with your DNS provider
 - **Listener Middleware** - Wrap a net.Listener with your own Listener to do something at the transport or protocol layer
 - **Event Hook** - Execute a function when the Caddy process emits certain events
+- **[Cluster Support](https://github.com/mholt/caddy/wiki/Writing-a-Plugin:-Cluster-Support)** - Storage backends that enable sharing resources behind load balancers or in a cluster
 
 The links above will show you how to write those kinds of plugins, but always refer to the [godoc](https://godoc.org/github.com/mholt/caddy) and the [code base itself](https://sourcegraph.com/github.com/mholt/caddy) when you have questions!
 
@@ -42,6 +43,9 @@ func init() {
 
 	// register a function that runs when Caddy emits events
 	caddy.RegisterEventHook("eventName", myHookFn)
+
+	// register a cluster plugin
+	caddy.RegisterClusterPlugin("name", constructorFn)
 
 	// add a function that wraps listeners for the HTTP server
 	// (it's more common for a directive to call this rather than a standalone plugin)
