@@ -1,6 +1,6 @@
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
-Caddy can work well behind load balancers or in any fleet configuration, including the use and synchronization of shared resources such as TLS certificates, OCSP staples, etc.
+Caddy can work well behind load balancers or in any fleet configuration, including the use and synchronization of shared TLS resources such as certificates, OCSP staples, etc.
 
 You have to implement [certmagic.Storage](https://godoc.org/github.com/mholt/certmagic#Storage) interface, which requires a backend that can support atomic operations. (Please read the godoc carefully!)
 
@@ -12,12 +12,12 @@ Here's a skeleton:
 
 ```go
 import (
-	"github.com/mholt/caddy"
+	"github.com/mholt/caddy/caddytls"
 	"github.com/mholt/certmagic"
 )
 
 func init() {
-	caddy.RegisterClusterPlugin("name", func (certmagic.Storage, error) {
+	caddytls.RegisterClusterPlugin("name", func (certmagic.Storage, error) {
 		// obviously, replace this with a valid instance of yours
 		return MyClustering{}, nil
 	})
