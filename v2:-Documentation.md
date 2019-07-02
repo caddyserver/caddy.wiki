@@ -515,15 +515,17 @@ and on by default.
 
 TLS is structured like this:
 
+```
 "tls": {
 	"certificates": {},
 	"automation": {},
 	"session_tickets": {},
 }
-
+```
 
 Here is a contrived example showing all fields:
 
+```
 "tls": {
 	"certificates": {
 		"load_files": [
@@ -590,6 +592,7 @@ Here is a contrived example showing all fields:
 		"rotation_interval": "12h"
 	}
 }
+```
 
 As you can see, there are 4 ways to load certificates:
 
