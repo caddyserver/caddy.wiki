@@ -59,7 +59,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [http.responders.reverse_proxy](#httprespondersreverse_proxy)
 			- [http/servers/errors](#httpserverserrors)
 			- [http/servers/tls_conn_policies](#httpserverstls_conn_policies)
-				- [tls.certificate_selection.enterprise](#tlscertificateselectionenterprise)
+				- [tls.certificate_selection.enterprise](#tlscertificate_selectionenterprise)
 			- [http/servers/auto_https](#httpserversauto_https)
 		- [tls]()
 			- [tls/certificates](#tlscertificates)
@@ -994,6 +994,7 @@ All fields which are specified will be used to match certificates in the cache. 
 
 ```json
 {
+	"policy": "enterprise",
 	"serial_number": "",
 	"subject_organization": "",
 	"public_key_algorithm": "",
