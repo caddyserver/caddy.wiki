@@ -1,4 +1,4 @@
-(This documentation is very much a work in progress!)
+This page describes how to use Caddy 2, which is a work-in-progress on the [v2 branch](https://github.com/caddyserver/caddy/tree/v2). See its [README](https://github.com/caddyserver/caddy/tree/v2#readme) to know how to download and build Caddy 2 for now.
 
 Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢 _Enterprise_.
 
