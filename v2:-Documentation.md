@@ -47,7 +47,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [http.matchers.remote_ip](#httpmatchersremote_ip)
 				- [http.matchers.starlark_expr](#httpmatchersstarlark_expr)
 				- [http.matchers.file](#httpmatchersfile)
-			- [http/servers/handle](#httpserversapply)
+			- [http/servers/handle](#httpservershandle)
 				- Middleware (non-terminal handlers):
 					- [http.handlers.headers](#httphandlersheaders)
 					- [http.handlers.rewrite](#httphandlersrewrite)
