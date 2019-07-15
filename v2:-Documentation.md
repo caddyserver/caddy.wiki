@@ -694,7 +694,7 @@ Matches requests based on files on disk.
 "file": {
 	"root": "",
 	"try_files": [],
-	"try_policy": []
+	"try_policy": ""
 }
 ```
 
