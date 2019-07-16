@@ -95,7 +95,7 @@ $ caddy run
 	[--config <path>]
 ```
 
-Same as `start`, but blocks indefinitely.
+Same as `start`, but blocks indefinitely. On windows it is better to use `run` rather than `start` as it makes more sense for the server to block the console window that is its parent.
 
 ## stop
 
