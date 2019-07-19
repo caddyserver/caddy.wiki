@@ -12,7 +12,7 @@ This is an empty HTTP server, which responds on port 80 to any host, but with an
 		"http": {
 			"servers": {
 				"myserver": {
-					"listen": [":80"],
+					"listen": [":80"]
 				}
 			}
 		}
