@@ -48,14 +48,14 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [http.matchers.starlark_expr](#httpmatchersstarlark_expr)
 				- [http.matchers.file](#httpmatchersfile)
 			- [http/servers/handle](#httpservershandle)
-				- Middleware (non-terminal handlers):
+				- Middleware (non-terminating handlers):
 					- [http.handlers.headers](#httphandlersheaders)
 					- [http.handlers.rewrite](#httphandlersrewrite)
 					- [http.handlers.markdown](#httphandlersmarkdown)
 					- [http.handlers.request_body](#httphandlersrequest_body)
 					- [http.handlers.encode](#httphandlersencode)
 					- [http.handlers.templates](#httphandlerstemplates)
-				- Terminal handlers:
+				- Terminating handlers:
 					- [http.handlers.static_response](#httphandlersstaticresponse)
 					- [http.handlers.file_server](#httphandlersfile_server)
 					- [http.handlers.reverse_proxy](#httphandlersreverse_proxy)
@@ -872,7 +872,7 @@ Compresses responses on-the-fly.
 
 ##### http.handlers.templates
 
-Interprets the response as a template body, then executes the template and writes the response to the client. Template functions will be documented soon. There are functions to include other files, make sub-requests (virtual HTTP requests), render Markdown, manipulate headers, access the request fields, manipulate strings, do math, work with data structures, and more.
+Interprets the response as a template body, then executes the template and writes the response to the client. [There are functions](https://github.com/caddyserver/caddy/wiki/v2:-Templates) to include other files, make sub-requests (virtual HTTP requests), render Markdown, manipulate headers, access the request fields, manipulate strings, do math, work with data structures, and more.
 
 ```json
 {
@@ -886,6 +886,8 @@ Interprets the response as a template body, then executes the template and write
 - `include_root`: The root path from which to load files. Required if template functions accessing the file system are used (such as .Include).
 - `mime_types`: The MIME types for which to render templates. It is important to use this if the route matchers do not exclude images or other binary files.
 - `delimiters`: The template action delimiters.
+
+See [all available template actions](https://github.com/caddyserver/caddy/wiki/v2:-Templates).
 
 
 ##### http.handlers.static_response
