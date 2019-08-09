@@ -40,7 +40,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [rewrite](#rewrite)
 				- [templates](#templates)
 				- [static_response](#static_response)
-				- [tls](#tls)
+				- [tls](#tls-directive)
 - [Config structure](#config-structure)
 	- [admin](#admin)
 	- [storage](#storage)
@@ -528,7 +528,7 @@ static_response [<matcher>] <status> {
 }
 ```
 
-##### tls
+##### tls (directive)
 
 Configure TLS for the site in which the directive appears. (Still WIP)
 
