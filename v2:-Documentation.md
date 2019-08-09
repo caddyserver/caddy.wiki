@@ -12,6 +12,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 	- [version](#version)
 	- [list-modules](#list-modules)
 	- [environ](#environ)
+	- [adapt-config](#adapt-config)
 - [Admin endpoint](#admin-endpoint)
 	- [POST /load](#post-load)
 	- [POST /stop](#post-stop)
@@ -25,6 +26,10 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 	- [Making one from scratch](#making-one-from-scratch)
 	- [Duration values](#duration-values)
 	- [Placeholders (variables)](#placeholders-variables)
+	- [Config adapters](#config-adapters)
+		- [Caddyfile adapter](#caddyfile-adapter)
+			- [Matcher tokens](#matcher-tokens)
+			- [Caddyfile directives](#caddyfile-directives)
 - [Config structure](#config-structure)
 	- [admin](#admin)
 	- [storage](#storage)
@@ -66,7 +71,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 			- [http/servers/tls_connection_policies](#httpserverstls_connection_policies)
 				- [tls.certificate_selection.enterprise](#tlscertificate_selectionenterprise)
 			- [http/servers/automatic_https](#httpserversautomatic_https)
-		- [tls]()
+		- [tls](#tls)
 			- [tls/certificates](#tlscertificates)
 			- [tls/automation](#tlsautomation)
 			- [tls/automation/policies](#tlsautomationpolicies)
@@ -83,19 +88,27 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 ```
 $ caddy start
 	[--config <path>]
+	[--config-adapter <name>]
 ```
 
-Starts the Caddy process, optionally bootstrapped with an initial config file. Blocks until server is successfully running (or fails to run), then returns. On Windows, the child process will remain attached to the terminal, so closing the window will forcefully stop Caddy.
+Starts the Caddy process, optionally bootstrapped with an initial config file. Blocks until server is successfully running (or fails to run), then returns. On Windows, the child process will remain attached to the terminal, so closing the window will forcefully stop Caddy. See [`run`](#run) for more details.
 
 ## run
 
 ```
 $ caddy run
 	[--config <path>]
+	[--config-adapter <name>]
 	[--print-env]
 ```
 
-Same as `start`, but blocks indefinitely; i.e. runs Caddy in "daemon" mode. On Windows, this is recommended over `caddy start` when running Caddy manually since it will be more obvious that Caddy is still running and bound to the terminal window. If `--print-env` is specified, the environment as seen by the Caddy process will be printed before starting. This is the same as the `environ` command but does not quit after printing.
+Same as `start`, but blocks indefinitely; i.e. runs Caddy in "daemon" mode. On Windows, this is recommended over `caddy start` when running Caddy manually since it will be more obvious that Caddy is still running and bound to the terminal window.
+
+If a config file is specified, it will be applied immediately after the process is running. If the config file is not in Caddy's native JSON format, you can specify an adapter with `--config-adapter` to adapt the given config file to Caddy's native format. The config adapter must be a registered module. Any warnings will be printed to the log, but beware that any adaptation without errors will immediately be used. If you want to review the results of the adaptation first, use [`adapt-config`](#adapt-config).
+
+As a special case, if the current working directory has a file called "Caddyfile" and the `caddyfile` config adapter is plugged in (default), then that file will be loaded and used to configure Caddy, even without any command line flags.
+
+If `--print-env` is specified, the environment as seen by the Caddy process will be printed before starting. This is the same as the `environ` command but does not quit after printing.
 
 ## stop
 
@@ -110,6 +123,7 @@ Gracefully stops the running Caddy process. (Note: this will stop any process na
 ```
 $ caddy reload
 	--config <path>
+	[--config-adapter <name>]
 	[--address <interface>]
 ```
 
@@ -139,6 +153,25 @@ $ caddy environ
 
 Prints the environment as seen by caddy. Can be useful when debugging init systems or process manager units like systemd.
 
+## adapt-config
+
+```
+$ caddy adapt-config
+	--input <path>
+	--adapter <name>
+	[--pretty]
+```
+
+Adapts a configuration to Caddy's native JSON config structure and writes the output to stdout, along with any warnings to stderr. If `--pretty` is specified, the output will be formatted with indentation for human readability.
+
+
+### Example
+
+To adapt a Caddyfile that you can easily read and tweak manually later:
+
+```bash
+$ caddy adapt-config --input /path/to/Caddyfile --adapter caddyfile --pretty
+```
 
 
 # Admin endpoint
@@ -175,7 +208,7 @@ $ curl -X POST "http://localhost:2019/stop"
 
 🏢 _Enterprise_
 
-Exports Caddy's current configuration. Returns a JSON body. Any path appended to this endpoint will traverse the configuration and return only the scope scope.
+Exports Caddy's current configuration. Returns a JSON body. Any path appended to this endpoint will traverse the configuration and return only that scope.
 
 ### Examples
 
@@ -273,7 +306,7 @@ _Guest modules_ (or _child modules_) are modules which get loaded or initialized
 
 # Config intro
 
-Caddy 2's config can be a little overwhelming, but once we finish the config adapters (Caddyfile and NGINX for starters), you won't always need to use the low-level, raw JSON config.
+At its core, Caddy 2 is configured with JSON via an API. There are no config files, but Caddy's command line interface can wrap the task of loading a config from a file and feeding it to the API for you. There are also alternatives to writing JSON by hand; see [Config Adapters](#config-adapters) for more on that.
 
 This section covers just a few things you will find helpful as you craft a Caddy config.
 
@@ -310,6 +343,111 @@ All contexts support the global placeholders:
 {env.variable_name}
 	Replace variable_name with any env variable (lowercase)
 ```
+
+## Config adapters
+
+Caddy's native config language is JSON, but writing JSON by hand can be tedious and error-prone. That's why Caddy supports being configured with other means through _config adapters_. They make it possible to use config in a more comfortable or convenient format by outputting Caddy JSON for you.
+
+Config adapters do their best to translate your input to Caddy JSON with the highest fidelity and correctness, but some features/behaviors don't translate well or are not yet programmed. Because this conversion process is not guaranteed to be complete and correct all the time, we don't call them "converters" or "translators". They are "adapters" since they will at least give you a good starting point to finish crafting your final JSON config.
+
+That said, the Caddyfile format is specifically designed for Caddy, so any and all of the Caddyfile's features should translate to Caddy JSON correctly and completely. The Caddyfile adapter is a special case in this sense.
+
+Generally, config adapters will output warnings when something cannot be adapted in a way that would be expected. if the behavior cannot be replicated perfectly in Caddy, or if the feature doesn't make sense in Caddy, or if the adapter simply doesn't cover all the possible use cases yet. However, warnings are not errors, and for this reason we advise against simply throwing your NGINX config into the NGINX config adapter using `caddy run` to immediately start your server without first verifying the adapter's output. You can use the [`adapt-config`](#adapt-config) command for this.
+
+Config adapters are an exciting and unique feature. We hope you will help contribute to the config adapters!
+
+### Caddyfile adapter
+
+The Caddyfile is the #1 choice for most users to configure Caddy because it is extremely quick to learn, easy to comprehend, and very productive for developers. [The Caddyfile syntax is documented on the Caddy website.](https://caddyserver.com/docs/caddyfile)
+
+The Caddyfile is not as expressive as Caddy's native JSON, so it cannot describe all possible Caddy configurations. However, it is designed to be suitable for upwards of ~95% of use cases. Some odd web apps or other edge cases may necessitate using the Caddy JSON directly, but you can still use a config adapter such as the Caddyfile as a starting point. Caddy's config is the most flexible on the planet, even if the Caddyfile can't express all of the possibilities.
+
+The Caddyfile is geared toward _everyone_, not just beginners. Rather than skill level, the decision about whether to use the Caddyfile should be more about what your technical and business requirements are, or if nothing else, what you personally prefer.
+
+The Caddyfile can support different "server types" or syntaxes. The default is the HTTP server type, which we describe here. You may be familiar with others, such as the Corefile from [CoreDNS](https://coredns.io), which is a different flavor of the same Caddyfile syntax.
+
+The v2 Caddyfile is not backwards-compatible with v1; as such, you cannot bring your v1 Caddyfile and expect it to work in v2 without changes (although some will be compatible by chance).
+
+At a high level, major changes from v1 include:
+
+- Some directives have changed, along with their syntax/structure.
+- The static file server is no longer enabled by default. (There was no way to turn it off in v1, which could be problematic in some situations.) There is a `file_server` directive to enable the static file server.
+- Request matching is much more powerful and not limited to just path prefixes anymore.
+- Directives need not be centrally registered on a list in the Caddy code base anymore. This means you can write a handler module for Caddy and publish it and use it right away, without needing to submit a PR to the Caddy code base to add your directive to the list and wait for the next Caddy release.
+
+
+#### Matcher tokens
+
+Request matching is one of the most important parts of configuring a web server. For directives that inject handlers into the middleware chain, you can specify which requests that handler applies to with _matchers_.
+
+A matcher token comes immediately after the directive token and can be one of three forms:
+
+1. `*` to match all requests.
+2. `/path` starting with a forward slash to match path prefix.
+3. `match:name` to specify a matcher by name.
+
+If a matcher token is omitted, it is the same as a wildcard matcher. The wildcard matcher is only needed if a matcher token is required; for example, if the argument you want to give a directive is itself a path, it would be ambiguous with a path matcher, so you use a wildcard token: `root * /home/www/mysite`
+
+Path matching is the most common, so it is inlined for convenience: `redir /old-article.html /new-article.html`
+
+Specifying a matcher by name gives you more flexibility. To define a matcher by name, use the `matcher` directive:
+
+```plain
+matcher name {
+	...
+}
+```
+
+See the table of [Caddyfile directives](#caddyfile-directives) below for more details about matchers.
+
+
+#### Caddyfile directives
+
+<table>
+	<tr>
+		<th>Directive</th>
+		<th>Syntax</th>
+		<th>Description</th>
+		<th>Example</th>
+	</tr>
+	<tr>
+		<td><code>root</code></td>
+		<td>
+			<pre><code>root [&lt;matcher&gt;] &lt;path&gt;</code></pre>
+		</td>
+		<td>
+			Specifies the site root, usable by other directives that need a root path.
+		</td>
+		<td>
+			<pre><code>root * /var/www</code></pre></code>
+		</td>
+	</tr>
+	<tr>
+		<td><code>matcher</code></td>
+		<td>
+			<pre><code>matcher &lt;name&gt; {
+    host &lt;hosts...&gt;
+    path &lt;paths...&gt;
+    path_regexp &lt;regexp&gt;
+    method &lt;methods...&gt;
+    query &lt;key=val...&gt;
+    header &lt;field&gt; &lt;value&gt;
+    header_regexp &lt;field&gt; &lt;regexp&gt;
+    protocol http|https|grpc
+    remote_ip &lt;ranges...&gt;
+}</code></pre>
+		</td>
+		<td>
+			Creates a matcher. Multiple matchers are AND'ed.
+		</td>
+		<td>
+			<pre><code>matcher example {
+    method POST
+    header Content-Type foo/bar
+}</code></pre></code>
+		</td>
+	</tr>
+</table>
 
 
 # Config structure
