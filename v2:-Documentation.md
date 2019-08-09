@@ -30,6 +30,17 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 		- [Caddyfile adapter](#caddyfile-adapter)
 			- [Matcher tokens](#matcher-tokens)
 			- [Caddyfile directives](#caddyfile-directives)
+				- [root](#root)
+				- [matcher](#matcher)
+				- [file_server](#file_server)
+				- [encode](#encode)
+				- [headers](#headers)
+				- [reverse_proxy](#reverse_proxy)
+				- [redir](#redir)
+				- [rewrite](#rewrite)
+				- [templates](#templates)
+				- [static_response](#static_response)
+				- [tls](#tls)
 - [Config structure](#config-structure)
 	- [admin](#admin)
 	- [storage](#storage)
@@ -398,56 +409,138 @@ matcher name {
 }
 ```
 
-See the table of [Caddyfile directives](#caddyfile-directives) below for more details about matchers.
+See the [Caddyfile directives](#caddyfile-directives) below for more details about matchers.
 
 
 #### Caddyfile directives
 
-<table>
-	<tr>
-		<th>Directive</th>
-		<th>Syntax</th>
-		<th>Description</th>
-		<th>Example</th>
-	</tr>
-	<tr>
-		<td><code>root</code></td>
-		<td>
-			<pre><code>root [&lt;matcher&gt;] &lt;path&gt;</code></pre>
-		</td>
-		<td>
-			Specifies the site root, usable by other directives that need a root path.
-		</td>
-		<td>
-			<pre><code>root * /var/www</code></pre></code>
-		</td>
-	</tr>
-	<tr>
-		<td><code>matcher</code></td>
-		<td>
-			<pre><code>matcher &lt;name&gt; {
-    host &lt;hosts...&gt;
-    path &lt;paths...&gt;
-    path_regexp &lt;regexp&gt;
-    method &lt;methods...&gt;
-    query &lt;key=val...&gt;
-    header &lt;field&gt; &lt;value&gt;
-    header_regexp &lt;field&gt; &lt;regexp&gt;
-    protocol http|https|grpc
-    remote_ip &lt;ranges...&gt;
-}</code></pre>
-		</td>
-		<td>
-			Creates a matcher. Multiple matchers are AND'ed.
-		</td>
-		<td>
-			<pre><code>matcher example {
-    method POST
-    header Content-Type foo/bar
-}</code></pre></code>
-		</td>
-	</tr>
-</table>
+##### root
+
+Specifies the site root, usable by other directives that need a root path.
+
+```
+root [<matcher>] <path>
+```
+
+##### matcher
+
+Creates a matcher. Multiple matchers are AND'ed.
+
+```
+matcher <name> {
+	host <hosts...>
+	path <paths...>
+	path_regexp <regexp>
+	method <methods...>
+	query <key=val...>
+	header <field> <value>
+	header_regexp <field> <regexp>
+	protocol http|https|grpc
+	remote_ip <ranges...>
+	file {
+		root <paths>
+		try_files <files>
+		try_policy first_exist|smallest_size|largest_size|most_recent_modified
+    }
+}
+```
+
+##### file_server
+
+Enables static file server, optionally with directory browsing.
+
+```
+file_server [<matcher>] [browse] {
+	hide <files...>
+	index <files...>
+	browse [<template_file>]
+	root <path>
+}
+```
+
+##### encode
+
+Encodes HTTP responses. Used for compression.
+
+```
+encode [<matcher>] <formats...> {
+	gzip [<level>]
+	zstd
+	brotli [<quality>]
+}
+```
+
+##### headers
+
+Manipulates HTTP response headers.
+
+```
+headers [<matcher>] [[+|-]<field> <value>] {
+	[+][<field>] [<value>]
+	[-<field>]
+}
+```
+
+##### reverse_proxy
+
+Reverse proxy (very much WIP).
+
+```
+reverse_proxy [<matcher>] <to...>
+```
+
+##### redir
+
+Issue an HTTP redirect.
+
+```
+redir [<matcher>] to [<code>|permanent|temporary]
+```
+
+##### rewrite
+
+Rewrite the request URI.
+
+```
+rewrite [<matcher>] to
+```
+
+##### templates
+
+Execute the HTTP response body as a [template](https://github.com/caddyserver/caddy/wiki/v2:-Templates).
+
+```
+templates [<matcher>] {
+	mime <types...>
+	between <open_delim> <close_delim>
+	root <path>
+}
+```
+
+##### static_response
+
+Respond with a hard-coded HTTP response.
+
+```
+static_response [<matcher>] <status> {
+	body <text>
+	close
+}
+```
+
+##### tls
+
+Configure TLS for the site in which the directive appears. (Still WIP)
+
+```
+tls [off|<cert> <key>] {
+	load <folders...>
+	protocols <min> [<max>]
+	ciphers <list...>
+	curves <list...>
+	alpn <list...>
+}
+```
 
 
 # Config structure
