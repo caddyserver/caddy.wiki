@@ -70,3 +70,50 @@ And this is the same, but with automatic HTTPS (notice that we now serve on the 
 ```
 
 The reason this particular config gets automatic HTTPS is because the host matcher informs Caddy which hostnames to manage certificates for.
+
+
+The following is a simple http reverse proxy, with automatic https disabled:
+```json
+{
+	"apps": {
+		"http": {
+			"servers": {
+				"example": {
+					"listen": ["127.0.0.1:80"],
+					"routes": [
+						{
+							"match":[{"host":["a.myhost.com"]}],
+							"handle": [
+								{
+									"handler": "reverse_proxy",
+									"upstreams": [
+										{
+											"host": "http://localhost:8080"
+										}
+									]
+								}
+							]
+						},
+						{
+							"match":[{"host":["b.myhost.com"]}],
+							"handle": [
+								{
+									"handler": "reverse_proxy",
+									"upstreams": [
+										{
+											"host": "http://localhost:3000"
+										}
+									]
+								}
+							]
+						}
+					],
+					"automatic_https":{
+						"disable": true
+					}
+				}
+			}
+		}
+	}
+}
+```
