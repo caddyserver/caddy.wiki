@@ -439,8 +439,11 @@ Simply create a server block with no keys to specify such global options. The fo
 
 ```
 {
-	http_port  <port>
-	https_port <port>
+	http_port     <port>
+	https_port    <port>
+	handler_order appearance|<directives...> {
+		<directives...>
+	}
 }
 ```
 
