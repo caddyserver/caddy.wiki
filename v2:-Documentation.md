@@ -444,6 +444,8 @@ Simply create a server block with no keys to specify such global options. The fo
 }
 ```
 
+Note that this feature is not a "defaults" block which all other sites inherit. The Caddyfile does not have inheritence. To share repeated directives across many site definitions, use snippets.
+
 
 #### Caddyfile directives
 
