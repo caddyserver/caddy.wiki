@@ -8,7 +8,7 @@ You can build Caddy from source and plug in plugins without having to use the bu
 package main
 
 import (
-	"github.com/mholt/caddy/caddy/caddymain"
+	"github.com/caddyserver/caddy/caddy/caddymain"
 	
 	// plug in plugins here, for example:
 	// _ "import/path/here"
