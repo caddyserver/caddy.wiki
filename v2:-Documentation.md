@@ -37,6 +37,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [file_server](#file_server)
 				- [encode](#encode)
 				- [headers](#headers)
+				- [request_header](#request_header)
 				- [php_fastcgi](#php_fastcgi)
 				- [reverse_proxy](#reverse_proxy)
 				- [redir](#redir)
@@ -446,6 +447,7 @@ Simply create a server block with no keys to specify such global options. The fo
 	handler_order appearance|<directives...> {
 		<directives...>
 	}
+	experimental_http3
 }
 ```
 
@@ -515,10 +517,18 @@ encode [<matcher>] <formats...> {
 Manipulates HTTP response headers.
 
 ```
-headers [<matcher>] [[+|-]<field> <value>] {
+headers [<matcher>] [[+|-]<field> [<value>]] {
 	[+][<field>] [<value>]
 	[-<field>]
 }
+```
+
+##### request_header
+
+Manipulates an HTTP request header.
+
+```
+request_header [<matcher>] [[+|-]<field> [<value>]]
 ```
 
 ##### php_fastcgi
@@ -594,6 +604,7 @@ transport http {
 	read_buffer  <size>
 	write_buffer <size>
 	dial_timeout <duration>
+	tls  # use HTTPS instead of HTTP
 	tls_client_auth <cert_file> <key_file>
 	tls_insecure_skip_verify
 	tls_timeout <duration>
@@ -1640,14 +1651,29 @@ Most users will not need this; it is an advanced configuration feature.
 	"match": {},
 	"alpn": [],
 	"cipher_suites": [],
-	"certificate_selection": {}
+	"curves": [],
+	"alpn": [],
+	"protocol_min": [],
+	"protocol_max": [],
+	"certificate_selection": {},
+	"client_authentication": {
+		"trusted_ca_certs": ["..."],
+		"trusted_leaf_certs": ["..."]
+	}
 }
 ```
 
 - `match`: Configures how to match this policy with a TLS ClientHello. If the policy matches, it will be used.
 - `alpn`: The ALPN value(s) to set.
 - `cipher_suites`: The list of cipher suites to support.
+- `curves`: The list of elliptic curves to support.
+- `alpn`: Protocols to use for Application-Layer Protocol Negotiation (ALPN) during the handshake.
+- `protocol_min`: Minimum TLS protocol version to allow. Default is `tls1.2`.
+- `protocol_max`: Maximum TLS protocol version to allow. Default is `tls1.3`.
 - `certificate_selection`: Certificate selection module, which configures how to choose a certificate if more than one match the given ServerName (SNI) value.
+- `client_authentication`: Enables and configures TLS client authentication.
+- `client_authentication.trusted_ca_certs`: A list of base64 DER-encoded CA certificates against which to validate client certificates. Client certs which are not signed by any of these CAs will be rejected.
+- `client_authentication.trusted_leaf_certs`: A list of base64 DER-encoded client leaf certs to accept. If this list is not empty, client certs which are not in this list will be rejected.
 
 ##### tls.certificate_selection.enterprise
 
