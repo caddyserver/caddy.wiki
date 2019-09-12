@@ -7,21 +7,12 @@ Feel free to add your Caddyfile configuration, too.
 ## Simple local static fileserver with php support
 Configuring Caddy as a simple and local static HTTP fileserver that can also run PHP can look like this:
 ```
-{
-    handler_order appearance
-}
-
-:8080 {
+:8080
 
 root * /path/to/webfolder
-
 encode gzip
-
 php_fastcgi php-fpm:9000
-
 file_server
-
-}
 ```
 The converted equivalant (_./caddy adapt-config --input /path/to/Caddyfile --adapter caddyfile --pretty_) in json looks like this:
 
@@ -134,21 +125,12 @@ The converted equivalant (_./caddy adapt-config --input /path/to/Caddyfile --ada
 ## Simple FQDN static fileserver with php support and automatic HTTPS
 Configuring Caddy as a simple and FQDN static HTTP fileserver that can also run PHP with automatic HTTPS can look like this:
 ```
-{
-    handler_order appearance
-}
-
-yourdomain.com, www.yourdomain.com {
+yourdomain.com, www.yourdomain.com
 
 root * /path/to/webfolder
-
 encode gzip
-
 php_fastcgi unix//path/to/php.sock
-
 file_server
-
-}
 ```
 The converted equivalant (_./caddy adapt-config --input /path/to/Caddyfile --adapter caddyfile --pretty_) in json looks like this:
 ```
