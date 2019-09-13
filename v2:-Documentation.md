@@ -713,7 +713,7 @@ Configures the administration endpoint.
 }
 ```
 
-- `listen`: the address to which the admin endpoint's listener should bind itself. At least one listener is required.
+- `listen`: the address to which the admin endpoint's listener should bind itself. Can be [any single network address](#httpserverslisten) that can be parsed by Caddy.
 
 ## storage
 
