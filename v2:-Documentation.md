@@ -1161,7 +1161,16 @@ Response header operations can be conditioned upon response status code and/or o
 		"add": {
 			"Field": ["appends"]
 		},
-		"delete": ["Goodbye-Field"]
+		"delete": ["Goodbye-Field"],
+		"replace": {
+			"Field": [
+				{
+					"search": "old",
+					"search_regexp": "old(e)?",
+					"replace": "new"
+				}
+			]
+		}
 	},
 	"response": {
 		"set": {
@@ -1171,6 +1180,15 @@ Response header operations can be conditioned upon response status code and/or o
 			"Field": ["appends"]
 		},
 		"delete": ["Goodbye-Field"],
+		"replace": {
+			"Field": [
+				{
+					"search": "old",
+					"search_regexp": "old(e)?",
+					"replace": "new"
+				}
+			]
+		},
 		"deferred": true,
 		"require": {
 			"status_code": [2, 301],
@@ -1182,8 +1200,9 @@ Response header operations can be conditioned upon response status code and/or o
 }
 ```
 
-- `request`: Request headers to set, add, or delete.
-- `response`: Response headers to set, add, or delete.
+- `request`: Request headers to set, add, delete, or perform substring replacements.
+- `response`: Response headers to set, add, delete, or perform substring replacements.
+- `*.replace`: Performs replacements of header values. Either the `search` or `search_regexp` parameters can be specified, but not both. `search` is a simple and fast substring replacement, while `search_regexp` is a regular expression replacement. Matched values are replaced with the value of `replace`. If the field name is `*`, the replacements will happen on every accessible header field.
 - `response.deferred`: If true, changes will be applied when the response headers are written instead of as the request is being processed (immediately). Not necessary if `require` is set.
 - `response.require`: Defer response header operations until they are written, and only if these criteria are met.
 - `response.require.status_code`: Apply response header changes if the status code matches one of these values. Can be a single digit to apply to all statuses in that class (i.e. `2` means all `2xx` status codes) or a full status code (e.g. `404`).
