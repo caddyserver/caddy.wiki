@@ -1355,7 +1355,7 @@ This module executes placeholders in most of its properties. It does not call th
 
 A highly flexible and configurable multi-host reverse proxy with load balancing, health checks, and pluggable transport and security options. Does not call the next handler in the chain.
 
-```json
+```javascript
 {
 	"handler": "reverse_proxy",
 	"transport": {
@@ -1409,6 +1409,9 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 			"unhealthy_latency": "5s"
 		}
 	},
+	"headers": {
+		// same structure as 'http.handlers.headers'
+	}
 	"upstreams": [
 		{
 			"dial": "localhost:7777"
@@ -1440,9 +1443,29 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 - `health_checks.passive.unhealthy_request_count`: Limits the number of simultaneous requests to a backend by marking the backend as "down" if it has this many concurrent requests or more.
 - `health_checks.passive.unhealthy_status`: Count the request as failed if the response comes back with a status code.
 - `health_checks.passive.unhealthy_latency`: Count the request as failed if the response takes at least this long to receive.
+- `headers`: Mutates proxied request and response headers to and from the chosen upstream. Has the same structure as the [http.handlers.headers](#httphandlersheaders) module. Can use placeholders, including those set by this handler (see below).
 - `upstreams`: A list of backends (upstream hosts) to add to the pool. If there are multiple backends, requests will be load-balanced between them using the configured load balancing policy.
 - `upstreams.[n].dial`: The network address of the upstream in [Caddy's network address syntax](#httpserverslisten). Addresses which represent more than one host will be expanded to multiple upstreams.
 - `upstreams.[n].max_requests`: The maximum number of simultaneous requests to allow to this host. If set, overrides the global `health_checks.passive.unhealthy_request_count`.
+
+During proxying, this module sets the following placeholders (which can be used both within and after this handler):
+
+```
+{http.handlers.reverse_proxy.upstream.address}
+	The full address to the upstream as given in the config
+{http.handlers.reverse_proxy.upstream.hostport}
+	The host:port of the upstream
+{http.handlers.reverse_proxy.upstream.host}
+	The host of the upstream
+{http.handlers.reverse_proxy.upstream.port}
+	The port of the upstream
+{http.handlers.reverse_proxy.upstream.requests}
+	The approximate current number of requests to the upstream
+{http.handlers.reverse_proxy.upstream.max_requests}
+	The maximum approximate number of requests allowed to the upstream
+{http.handlers.reverse_proxy.upstream.fails}
+	The number of recent failed requests to the upstream
+```
 
 Transport modules:
 
