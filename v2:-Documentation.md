@@ -79,7 +79,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 					- [http.handlers.encode](#httphandlersencode)
 					- [http.handlers.templates](#httphandlerstemplates)
 				- Terminating handlers:
-					- [http.handlers.static_response](#httphandlersstaticresponse)
+					- [http.handlers.static_response](#httphandlersstatic_response)
 					- [http.handlers.file_server](#httphandlersfile_server)
 					- [http.handlers.reverse_proxy](#httphandlersreverse_proxy)
 					- [http.handlers.subroute](#httphandlerssubroute)
