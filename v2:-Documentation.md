@@ -21,6 +21,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 	- [PUT /config/[scope]](#put-configscope)
 	- [PATCH /config/[scope]](#patch-configscope)
 	- [DELETE /config/[scope]](#delete-configscope)
+	- [Using IDs in JSON](#using-ids-in-json)
 - [Caddy modules](#caddy-modules)
 - [Config intro](#config-intro)
 	- [Making one from scratch](#making-one-from-scratch)
@@ -300,6 +301,34 @@ Changes Caddy's configuration at the named scope to the JSON body of the request
 $ curl -X DELETE "http://localhost:2019/config/apps/http/servers/myserver"
 ```
 
+
+## Using IDs in JSON
+
+🏢 _Enterprise_
+
+You can embed IDs in your JSON document for easier direct access to those parts of the JSON. Simply add a field called `"@id"` to an object and give it a unique name. For example, if you had a reverse proxy handler that you wanted to access frequently:
+
+```javascript
+{
+	"@id": "my_proxy",
+	"handler": "reverse_proxy",
+	// ...
+}
+```
+
+To use it, simply make a request to the `/id/` API endpoint in the same way you would to the `/config/` endpoint, but the ID takes the request directly into that scope of the config. For example, this request adds an upstream to a reverse proxy:
+
+```
+POST /config/apps/http/servers/myserver/routes/1/handle/0/upstreams "10.0.0.5:7000"
+```
+
+It would be shortened to:
+
+```
+POST /id/my_proxy/upstreams "10.0.0.5:7000"
+```
+
+which is much easier to remember and write by hand.
 
 
 # Caddy modules
