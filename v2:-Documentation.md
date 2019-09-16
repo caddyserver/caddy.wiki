@@ -44,7 +44,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 				- [redir](#redir)
 				- [rewrite](#rewrite)
 				- [templates](#templates)
-				- [static_response](#static_response)
+				- [respond](#respond)
 				- [tls](#tls-directive)
 				- [try_files](#try_files)
 - [Config structure](#config-structure)
@@ -682,12 +682,12 @@ templates [<matcher>] {
 }
 ```
 
-##### static_response
+##### respond
 
 Respond with a hard-coded HTTP response.
 
 ```
-static_response [<matcher>] <status> {
+respond [<matcher>] <status> {
 	body <text>
 	close
 }
