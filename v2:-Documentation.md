@@ -1115,7 +1115,7 @@ Matches requests based on files on disk.
 ```
 
 - `root`: The base path with which relative paths will be rooted. Default is `{http.vars.root}` if set, or current working directory.
-- `try_files`: A list of root-relative file paths to "try" matching (similar to nginx's try_files). A file will be selected based on try_policy.
+- `try_files`: A list of root-relative file paths to "try" matching (similar to nginx's try_files). A file will be selected based on try_policy. Directory convention is observed: paths ending in a forward slash (`/`) _must_ be a directory in order to match; paths ending without a forward slash _must not_ be a directory for a match. For example: `/my/path/` matches only directories and `/my/path` matches only files. To match both, include both patterns.
 - `try_policy`: When trying files listed in `try_files`, use this policy to choose one.
 	- `first_exist` (default): Choose the first file that exists.
 	- `smallest_size`: Choose the file with the smallest size.
