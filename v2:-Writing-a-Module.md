@@ -16,6 +16,7 @@ If you are writing a Caddy 2 module, please let us know in our [forum](https://c
 	- [Provisioning](#provisioning)
 	- [Validating](#validating)
 	- [Interface guards](#interface-guards)
+- [Host Modules](#host-modules)
 - [Complete Example](#complete-example)
 
 
@@ -23,7 +24,7 @@ If you are writing a Caddy 2 module, please let us know in our [forum](https://c
 
 Caddy extensions are called "modules" (distinct from Go modules), or "plugins". 
 
-Module packages register their modules with Caddy when they are imported:
+Modules register themselves with Caddy when they are imported. Here's a template you can copy & paste:
 
 ```go
 package mymodule
@@ -31,25 +32,20 @@ package mymodule
 import "github.com/caddyserver/caddy/v2"
 
 func init() {
-	// give Caddy a plain/empty instance of your module
-	// so it can call CaddyModule() and get its info
 	err := caddy.RegisterModule(Gizmo{})
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
-// ...
+// Gizmo is an example; put your own type here.
+type Gizmo struct {
+}
 
 // CaddyModule returns the Caddy module information.
 func (Gizmo) CaddyModule() caddy.ModuleInfo {
 	return caddy.ModuleInfo{
-		// name must be properly namespaced ("foo.bar")
-		Name: "foo.bar.gizmo",
-
-		// the returned value must satisfy an interface
-		// expected for modules in the "foo.bar" namespace;
-		// and the returned value MUST be a pointer
+		Name: "foo.gizmo",
 		New: func() caddy.Module { return new(Gizmo) },
 	}
 }
@@ -79,7 +75,7 @@ Each Caddy module has a unique name, consisting of a namespace and ID:
 
 - A name looks like `a.b.c.module_id`
 - The namespace would be `a.b.c`
-- The module ID is `module_id` which must be unique in its namespace
+- The module ID would be `module_id` which must be unique in its namespace
 
 _Host modules_ (or _parent modules_) are modules which load/initialize other modules. They typically define namespaces for guest modules.
 
@@ -97,11 +93,11 @@ Apps are modules which define their own top-level namespace, and which appear in
 }
 ```
 
-Example apps are `http` and `tls`. Their module name and namespace are the same. Guest modules use a namespace inherited from their host module. For example, HTTP handlers use the `http.handlers` namespace and TLS certificate loaders use the `tls.certificates` namespace. App modules implement the `caddy.App` interface.
+Example apps are `http` and `tls`. Their module name and namespace are the same. Guest modules use a namespace inherited from their host module. For example, HTTP handlers use the `http.handlers` namespace and TLS certificate loaders use the `tls.certificates` namespace. App modules implement the `caddy.App` interface. See below for a table of namespaces and their corresponding interfaces.
 
 ## Namespaces
 
-You must properly namespace your module in order for it to be recognized by the host module. You can find a table of standard namespaces below.
+You must properly namespace your guest module in order for it to be recognized by a host module. You can find a table of standard namespaces below.
 
 For example, if you were to write an HTTP handler module called `gizmo`, your module's name would be `http.handlers.gizmo`, because the `http` app will look for handlers in the `http.handlers` namespace.
 
@@ -111,11 +107,11 @@ To write modules which plug into 3rd-party host modules, consult those modules f
 
 # Module Implementation
 
-Typically, a namespace is associated with at least one interface the module must implement in order to be used. When a module is loaded, its `New` function is called which returns an empty interface. Usually, this is then type-asserted to be a specific interface so that it can be used. If your module does not implement the interface for that namespace, it will panic or error. However, how guest modules are loaded can vary per host module.
+Typically, a namespace is associated with at least one interface the module must implement in order to be used. When a module is loaded, the `New` function is called to obtain a new instance of type `interface{}`. Typically, this is then type-asserted to be a specific interface so that it can be used; if your module does not implement the interface for that namespace, it will panic or error.
 
 ## Configuration
 
-A module should be configurable. Its configuration will automatically be unmarshaled into its type when it is loaded. If your module is a struct type, you will need to use JSON struct tags on your fields and use `snake_casing`:
+A module should usually be configurable. Its configuration will automatically be unmarshaled into its type when it is loaded. If your module is a struct type, you will need to use JSON struct tags on your fields and use `snake_casing`:
 
 ```go
 type Gizmo struct {
@@ -124,25 +120,10 @@ type Gizmo struct {
 }
 ```
 
-This will ensure that config properties are consisently named and that users can configure your module easily.
+This will ensure that config properties are consisently named across all of Caddy and that users can configure your module easily.
 
 You can expect that instances of your module are filled out with any configuration they were loaded with. It is also possible to perform additional [provisioning](#provisioning) and [verification](#validating) steps when your module is loaded.
 
-Modules which act as host modules will need a way to decode guest modules into their structure. This is typically done using the `json.RawMessage` type and then using the Provision method to load them. For example, if your module "Gizmo" has a "Gadget" guest module, you would add two fields:
-
-```go
-type Gizmo struct {
-	MyField    string          `json:"my_field,omitempty"`
-	Number     int             `json:"number,omitempty"`
-	GadgetRaw  json.RawMessage `json:"gadget,omitempty"`
-
-	// decoded value would be stored here, but it doesn't
-	// get used for JSON config directly so we exclude it
-	Gadget Gadget `json:"-"`
-}
-```
-
-The configuration for Gadget would come in on the GadgetRaw field and then your Provision method would be used to decode the config and load the instance of the Gadget.
 
 ## Table of Namespaces and Interfaces
 
@@ -165,13 +146,13 @@ For example, HTTP handlers satisfy the `caddyhttp.MiddlewareHandler` interface.
 When your module is loaded by a host module, the following happens:
 
 1. `New` is called to get an instance of the module's value.
-2. The module's configuration is unmarshaled into that value.
+2. The module's configuration is unmarshaled into that instance.
 3. If the module is a `caddy.Provisioner`, the `Provision()` method is called.
 4. If the module is a `caddy.Validator`, the `Validate()` method is called.
-5. At this point, the module value will probably be type-asserted by the host module into the interface it is expected to implement so that it can be used. However, this can vary per host module. It could be that some modules may optionally satisfy interfaces. Check the host module's documentation to know for sure.
-6. When a module is no longer needed, if it is a `caddy.CleanerUpper`, the `Cleanup()` method is called.
+5. At this point, the module value will probably be type-asserted by the host module into the interface it is expected to implement so that it can be used. However, this can vary; it could be that some modules may optionally satisfy interfaces. Check the host module's documentation to know for sure.
+6. When a module is no longer needed, and if it is a `caddy.CleanerUpper`, the `Cleanup()` method is called.
 
-Note that multiple, loaded instances of your module may overlap. During config reloads, modules are started before the old ones are stopped. Be sure to use global state carefully.
+Note that multiple loaded instances of your module may overlap at a given time. During config reloads, modules are started before the old ones are stopped. Be sure to use global state carefully. Use the `caddy.UsagePool` type to help manage global state across module loads.
 
 ## Provisioning
 
@@ -234,11 +215,52 @@ This prevents the program from compiling if `*FileServer` does not satisfy those
 Without interface guards, confusing bugs can slip in. For example, if your module must provision itself before being used but your `Provision()` method has a mistake (e.g. misspelled or wrong signature), provisioning will never happen, leading to head-scratching. Interface guards are super easy and can prevent that.
 
 
+# Host Modules
+
+As explained above, a host module is a module which can load its own guest modules. In other words, is configuration/behavior is itself modular or pluggable.
+
+A host module will need to load and use its guest modules. Caddy provides facilities for this. This section describes how to do this in a conventional way.
+
+First, host modules need a way to receive the guest modules' configuration. This is typically done by adding `json.RawMessage` fields to the struct, and then using the Provision method to load them into a non-JSON type. For example, if your module `Gizmo` has a `Gadget` guest module that implements a `Gadgeter` interface, you would add two fields, `GadgetRaw` and `Gadget`:
+
+```go
+	GadgetRaw  json.RawMessage `json:"gadget,omitempty"`
+
+	// the decoded value of the guest module will be
+	// stored here, but it doesn't get used for JSON
+	// so make sure to exclude it with "-"
+	Gadget Gadgeter `json:"-"`
+```
+
+The configuration for `Gadget` would come in on the `GadgetRaw` field and then your `Provision()` method would be used to decode the config and load the instance of the Gadget.
+
+There are two functions for loading guest modules: `LoadModule()` and `LoadModuleInline()`.
+
+- `LoadModule()` loads a module from its json.RawMessage when you already know the module's name. This is often the case when the module name is stored outside of the module's configuration; like as a map key, where the value is the module's config.
+- `LoadModuleInline()` is used when you have only a json.RawMessage and you do not know the module's name, because its name is stored _within_ the JSON. In other words, its module name is found _inline_ with its configuration. To use this function, you provide the namespace as well as the name of the property that contains the module's name in that namespace.
+
+Here's an example of using `LoadModuleInline()` to get a Gadgeter for our Gizmo module:
+
+```go
+// Provision sets up g and loads its gadget.
+func (g *Gizmo) Provision(ctx caddy.Context) error {
+	val, err := ctx.LoadModuleInline("gadgeter", "foo.gizmo.gadgets", g.GadgetRaw)
+	if err != nil {
+		return fmt.Errorf("loading gadget module: %v", err)
+	}
+	g.Gadget = val.(Gadgeter)
+	g.GadgetRaw = nil // allow GC to deallocate
+}
+```
+
+That's all there is to that!
+
+
 # Complete Example
 
 Let's suppose we want to write an HTTP handler module. This will be a contrived middleware for demonstration purposes which prints the visitor's IP address to a stream on every HTTP request.
 
-We also want it to be configurable via the Caddyfile, because most people prefer to use the Caddyfile in non-automated situations. We do this by registering a Caddyfile handler directive, which is a kind of directive that can add a handler to the HTTP route. We also implement `caddyfile.Unmarshaler` since it's a good convention, but not strictly required in this case (we could just parse the Caddyfile tokens directly in `parseCaddyfile` if we wanted). By adding these few lines of code, this module can be configured with the Caddyfile! For example: `visitor_ip stdout`.
+We also want it to be configurable via the Caddyfile, because most people prefer to use the Caddyfile in non-automated situations. We do this by registering a Caddyfile handler directive, which is a kind of directive that can add a handler to the HTTP route. We also implement the `caddyfile.Unmarshaler` interface. By adding these few lines of code, this module can be configured with the Caddyfile! For example: `visitor_ip stdout`.
 
 Here is the code for such a module, with explanatory comments:
 
@@ -252,9 +274,9 @@ import (
 	"os"
 
 	"github.com/caddyserver/caddy"
-	"github.com/caddyserver/caddy/modules/caddyhttp"
 	"github.com/caddyserver/caddy/config/caddyfile"
 	"github.com/caddyserver/caddy/config/httpcaddyfile"
+	"github.com/caddyserver/caddy/modules/caddyhttp"
 )
 
 func init() {
@@ -308,12 +330,11 @@ func (m Middleware) ServeHTTP(w http.ResponseWriter, r *http.Request, next caddy
 }
 
 // UnmarshalCaddyfile implements caddyfile.Unmarshaler.
-// NOTE: This is not strictly required for most modules, but is
-// an elegant pattern, and some modules (like HTTP matchers or
-// encodings) do require this, so we follow that convention.
 func (m *Middleware) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
-	if !d.Args(&m.Output) {
-		return fmt.Errorf("an output stream is required: stdout or stderr")
+	for d.Next() {
+		if !d.Args(&m.Output) {
+			return d.ArgErr()
+		}
 	}
 	return nil
 }
