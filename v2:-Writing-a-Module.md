@@ -244,17 +244,19 @@ Here's an example of using `LoadModuleInline()` to get a Gadgeter for our Gizmo 
 ```go
 // Provision sets up g and loads its gadget.
 func (g *Gizmo) Provision(ctx caddy.Context) error {
-	val, err := ctx.LoadModuleInline("gadgeter", "foo.gizmo.gadgets", g.GadgetRaw)
-	if err != nil {
-		return fmt.Errorf("loading gadget module: %v", err)
+	if g.GadgetRaw != nil {
+		val, err := ctx.LoadModuleInline("gadgeter", "foo.gizmo.gadgets", g.GadgetRaw)
+		if err != nil {
+			return fmt.Errorf("loading gadget module: %v", err)
+		}
+		g.Gadget = val.(Gadgeter)
+		g.GadgetRaw = nil // allow GC to deallocate
 	}
-	g.Gadget = val.(Gadgeter)
-	g.GadgetRaw = nil // allow GC to deallocate
+	return nil
 }
 ```
 
-That's all there is to that!
-
+If the guest module is a required field, you should return an error if the Raw field is nil or empty.
 
 # Complete Example
 
