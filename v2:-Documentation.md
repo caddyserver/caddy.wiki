@@ -467,7 +467,7 @@ The Caddyfile is supposed to be easy to write, so it also provides shorter place
 
 The Caddyfile has a special place for specific settings that apply to the whole process rather than specifically per-site. This allows us to replace an arbitrary and growing number of CLI flags and environment variables, which constituted a large portion of hidden configuration in version 1.
 
-Simply create a server block with no keys to specify such global options. The following options are allowed:
+Simply create a server block with no keys to specify global options. The following options are allowed:
 
 ```
 {
@@ -475,6 +475,9 @@ Simply create a server block with no keys to specify such global options. The fo
 	https_port    <port>
 	handler_order appearance|<directives...> {
 		<directives...>
+	}
+	storage <module_name> {
+		<options...>
 	}
 	experimental_http3
 }
