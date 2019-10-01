@@ -5,6 +5,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 # Contents
 
 - [Command-line interface](#command-line-interface)
+	- [help](#help)
 	- [start](#start)
 	- [run](#run)
 	- [reload](#reload)
@@ -12,7 +13,8 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 	- [version](#version)
 	- [list-modules](#list-modules)
 	- [environ](#environ)
-	- [adapt-config](#adapt-config)
+	- [adapt](#adapt)
+	- [validate](#validate)
 - [Admin endpoint](#admin-endpoint)
 	- [POST /load](#post-load)
 	- [POST /stop](#post-stop)
@@ -101,12 +103,20 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 
 # Command-line interface
 
+## help
+
+```
+$ caddy help [<command>]
+```
+
+Prints CLI help text, optionally for a specific subcommand.
+
 ## start
 
 ```
 $ caddy start
 	[--config <path>]
-	[--config-adapter <name>]
+	[--adapter <name>]
 ```
 
 Starts the Caddy process, optionally bootstrapped with an initial config file. Blocks until server is successfully running (or fails to run), then returns. On Windows, the child process will remain attached to the terminal, so closing the window will forcefully stop Caddy. See [`run`](#run) for more details.
@@ -116,17 +126,17 @@ Starts the Caddy process, optionally bootstrapped with an initial config file. B
 ```
 $ caddy run
 	[--config <path>]
-	[--config-adapter <name>]
-	[--print-env]
+	[--adapter <name>]
+	[--environ]
 ```
 
 Same as `start`, but blocks indefinitely; i.e. runs Caddy in "daemon" mode. On Windows, this is recommended over `caddy start` when running Caddy manually since it will be more obvious that Caddy is still running and bound to the terminal window.
 
-If a config file is specified, it will be applied immediately after the process is running. If the config file is not in Caddy's native JSON format, you can specify an adapter with `--config-adapter` to adapt the given config file to Caddy's native format. The config adapter must be a registered module. Any warnings will be printed to the log, but beware that any adaptation without errors will immediately be used. If you want to review the results of the adaptation first, use [`adapt-config`](#adapt-config).
+If a config file is specified, it will be applied immediately after the process is running. If the config file is not in Caddy's native JSON format, you can specify an adapter with `--adapter` to adapt the given config file to Caddy's native format. The config adapter must be a registered module. Any warnings will be printed to the log, but beware that any adaptation without errors will immediately be used. If you want to review the results of the adaptation first, use the [`adapt`](#adapt) subcommand.
 
 As a special case, if the current working directory has a file called "Caddyfile" and the `caddyfile` config adapter is plugged in (default), then that file will be loaded and used to configure Caddy, even without any command line flags.
 
-If `--print-env` is specified, the environment as seen by the Caddy process will be printed before starting. This is the same as the `environ` command but does not quit after printing.
+If `--environ` is specified, the environment as seen by the Caddy process will be printed before starting. This is the same as the `environ` command but does not quit after printing.
 
 ## stop
 
@@ -141,7 +151,7 @@ Gracefully stops the running Caddy process. (Note: this will stop any process na
 ```
 $ caddy reload
 	--config <path>
-	[--config-adapter <name>]
+	[--adapter <name>]
 	[--address <interface>]
 ```
 
@@ -159,9 +169,10 @@ Prints the version.
 
 ```
 $ caddy list-modules
+	[--versions]
 ```
 
-Prints the modules that are installed.
+Prints the Caddy modules that are installed, optionally with version information from their associated Go modules. NOTE: Due to [a bug in the Go standard library](https://github.com/golang/go/issues/29228), version information is only available if Caddy is built as a dependency and not as the main module. See our README for build instructions that preserve module version info.
 
 ## environ
 
@@ -171,25 +182,57 @@ $ caddy environ
 
 Prints the environment as seen by caddy. Can be useful when debugging init systems or process manager units like systemd.
 
-## adapt-config
+## adapt
 
 ```
-$ caddy adapt-config
-	--input <path>
+$ caddy adapt
+	--config <path>
 	--adapter <name>
 	[--pretty]
+	[--validate]
 ```
 
-Adapts a configuration to Caddy's native JSON config structure and writes the output to stdout, along with any warnings to stderr. If `--pretty` is specified, the output will be formatted with indentation for human readability.
+Adapts a configuration to Caddy's native JSON config structure and writes the output to stdout, along with any warnings to stderr. If `--pretty` is specified, the output will be formatted with indentation for human readability. If `--validate` is specified, the adapted configuration will be loaded and provisioned to check for validity (but it will not actually start running the config).
 
+Note that a config which is successfully adapted may still fail validation. For an example of this, try this Caddyfile:
+
+```
+localhost
+
+tls cert_notexist.pem key_notexist.pem
+```
+
+Try adapting it:
+
+```
+$ caddy adapt --config Caddyfile --adapter caddyfile
+```
+
+It succeeds without error; then try:
+
+```
+$ caddy adapt --config Caddyfile --adapter caddyfile --validate
+```
+
+Even though that Caddyfile can be adapted to JSON without errors, the actual certificate and/or key files do not exist, so validation fails because that error arises during the provisioning phase. Thus, validation is a stronger error check than adaptation is.
 
 ### Example
 
-To adapt a Caddyfile that you can easily read and tweak manually later:
+To adapt a Caddyfile to JSON that you can read and tweak manually:
 
 ```bash
-$ caddy adapt-config --input /path/to/Caddyfile --adapter caddyfile --pretty
+$ caddy adapt --config /path/to/Caddyfile --adapter caddyfile --pretty
 ```
+
+## validate
+
+```
+$ caddy validate
+	--config <path>
+	[--adapter <name>]
+```
+
+Validates a configuration file. This command deserializes the config, then loads and provisions all of its modules as if to start the config, but the config is not actually started. This exposes errors in a configuration that arise during loading or provisioning phases and is a stronger error check than merely serializing a config as JSON.
 
 
 # Admin endpoint
@@ -408,7 +451,7 @@ Config adapters do their best to translate your input to Caddy JSON with the hig
 
 That said, the Caddyfile format is specifically designed for Caddy, so any and all of the Caddyfile's features should translate to Caddy JSON correctly and completely. The Caddyfile adapter is a special case in this sense.
 
-Generally, config adapters will output warnings when something cannot be adapted in a way that would be expected. if the behavior cannot be replicated perfectly in Caddy, or if the feature doesn't make sense in Caddy, or if the adapter simply doesn't cover all the possible use cases yet. However, warnings are not errors, and for this reason we advise against simply throwing your NGINX config into the NGINX config adapter using `caddy run` to immediately start your server without first verifying the adapter's output. You can use the [`adapt-config`](#adapt-config) command for this.
+Generally, config adapters will output warnings when something cannot be adapted in a way that would be expected. if the behavior cannot be replicated perfectly in Caddy, or if the feature doesn't make sense in Caddy, or if the adapter simply doesn't cover all the possible use cases yet. However, warnings are not errors, and for this reason we advise against simply throwing your NGINX config into the NGINX config adapter using `caddy run` to immediately start your server without first verifying the adapter's output. You can use the [`adapt`](#adapt) command for this.
 
 Config adapters are an exciting and unique feature. We hope you will help contribute to the config adapters!
 
