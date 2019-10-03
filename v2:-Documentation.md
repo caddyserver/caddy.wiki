@@ -15,6 +15,8 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 	- [environ](#environ)
 	- [adapt](#adapt)
 	- [validate](#validate)
+	- [file-server](#file-server)
+	- [reverse-proxy](#reverse-proxy)
 - [Admin endpoint](#admin-endpoint)
 	- [POST /load](#post-load)
 	- [POST /stop](#post-stop)
@@ -233,6 +235,38 @@ $ caddy validate
 ```
 
 Validates a configuration file. This command deserializes the config, then loads and provisions all of its modules as if to start the config, but the config is not actually started. This exposes errors in a configuration that arise during loading or provisioning phases and is a stronger error check than merely serializing a config as JSON.
+
+
+## file-server
+
+```
+$ caddy file-server
+	[--domain <example.com>]
+	[--path <path>]
+	[--listen <addr>]
+	[--browse]
+```
+
+Spins up a quick but production-ready static file server. By default, the current directory will be the root of the site, but you can use `--path` to override that. `--listen` accepts a listener address; the default is `:2015`. If `--domain` is specified, then the files will only be served from that domain name, and Caddy will attempt to serve it over HTTPS if it qualifies for a certificate, so make sure your DNS is configured properly. If `--browse` is used, requests to directories without an index file will show a file listing.
+
+
+## reverse-proxy
+
+```
+$ caddy reverse-proxy
+	[--from <addr>]
+	[--to <addr>]
+```
+
+Spins up a quick but production-ready reverse proxy from `--from` address to the `--to` address. The addresses can be `host:port` format or a URL.
+
+### Example
+
+To proxy a local port to a remote site:
+
+```
+$ caddy reverse-proxy --from localhost:2015 --to https://example.com
+```
 
 
 # Admin endpoint
