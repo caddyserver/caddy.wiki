@@ -1,3 +1,10 @@
+**Caddy is deprecating its QUIC (gQUIC) experiment, but is gaining first-class experimental support for IETF-draft HTTP/3 in Caddy 2. Please use Caddy 2 to try HTTP/3.**
+
+Original docs:
+
+---------------------
+
+
 Caddy 0.9 has experimental QUIC support, powered by [lucas-clemente/quic-go](https://github.com/lucas-clemente/quic-go). To try it, run caddy with the `-quic` flag:
 
 ```
