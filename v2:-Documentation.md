@@ -38,6 +38,7 @@ This page describes how to use Caddy 2, which is a work-in-progress on the [v2 b
 				- [root](#root)
 				- [matcher](#matcher)
 				- [file_server](#file_server)
+				- [basicauth](#basicauth)
 				- [encode](#encode)
 				- [headers](#headers)
 				- [request_header](#request_header)
@@ -77,6 +78,7 @@ This page describes how to use Caddy 2, which is a work-in-progress on the [v2 b
 					- [http.handlers.headers](#httphandlersheaders)
 					- [http.handlers.rewrite](#httphandlersrewrite)
 					- [http.handlers.markdown](#httphandlersmarkdown)
+					- [http.handlers.authentication](#httphandlersauthentication)
 					- [http.handlers.request_body](#httphandlersrequest_body)
 					- [http.handlers.encode](#httphandlersencode)
 					- [http.handlers.templates](#httphandlerstemplates)
@@ -277,7 +279,7 @@ Default address: `localhost:2019`
 
 Sets Caddy's configuration. It blocks until the reload completes or fails. Configuration changes are lightweight, efficient, and incur zero downtime.
 
-This endpoint supports different config formats using config adapters. The request's Content-Type header indiciates the config format used in the request body. Usually, this should be `application/json` which represents Caddy's native config format. For another config format, specify the appropriate Content-Type so that the value after the forward slash `/` is the name of the config adapter to use. For example, when submitting a Caddyfile, use a value like `text/caddyfile`; or for JSON 5, specify a value such as `application/json5`; etc.
+This endpoint supports different config formats using config adapters. The request's Content-Type header indicates the config format used in the request body. Usually, this should be `application/json` which represents Caddy's native config format. For another config format, specify the appropriate Content-Type so that the value after the forward slash `/` is the name of the config adapter to use. For example, when submitting a Caddyfile, use a value like `text/caddyfile`; or for JSON 5, use a value such as `application/json5`; etc.
 
 ### Example
 
@@ -602,6 +604,19 @@ file_server [<matcher>] [browse] {
 	root <path>
 }
 ```
+
+##### basicauth
+
+Configures HTTP Basic Authentication.
+
+```
+basicauth [<matcher>] [<hash_algorithm>] {
+	<username> <hashed_password_base64> [<salt_base64>]
+	...
+}
+```
+
+Passwords must be hashed. Available algorithms are `bcrypt` and scrypt. Default is bcrypt. Salt is required when using scrypt.
 
 ##### encode
 
@@ -1351,6 +1366,50 @@ Currently, does almost nothing: very plain/simple markdown rendering using Black
 	"handler": "markdown"
 }
 ```
+
+
+
+##### http.handlers.authentication
+
+An authentication middleware. Rejects requests with HTTP 401 if the request is not authenticated.
+
+```json
+{
+	"handler": "authentication",
+	"providers": {
+		"http_basic": {
+			"hash": {
+				"algorithm": "bcrypt",
+				"N": 0,
+				"r": 0,
+				"p": 0,
+				"key_length": 0
+			},
+			"accounts": [
+				{
+					"username": "foo",
+					"password": "hashed_and_base64_encoded",
+					"salt": "base64_encoded",
+				}
+			],
+			"realm": "restricted"
+		}
+	}
+}
+```
+
+- `providers`: A set of authentication providers. If none are specified, all requests will be unauthenticated.
+- `providers.http_basic`: An authentication provider using HTTP Basic Authentication.
+- `providers.http_basic.hash`: The algorithm with which the passwords are hashed. Can be `bcrypt` or `scrypt`. Default is `bcrypt`.
+- `providers.http_basic.hash.N`: scrypt's N parameter. If unset, a safe default is used.
+- `providers.http_basic.hash.r`: scrypt's r parameter. If unset, a safe default is used.
+- `providers.http_basic.hash.p`: scrypt's p parameter. If unset, a safe default is used.
+- `providers.http_basic.hash.key_length`: scrypt's key length parameter (in bytes). If unset, a safe default is used.
+- `providers.http_basic.accounts`: The list of accounts to authenticate.
+- `providers.http_basic.accounts.username`: A user's username.
+- `providers.http_basic.accounts.password`: The user's hashed password, base64-encoded.
+- `providers.http_basic.accounts.salt`: The user's password salt, base64-encoded.
+- `providers.http_basic.realm`: The name of the realm. Default is "restricted".
 
 
 ##### http.handlers.request_body
