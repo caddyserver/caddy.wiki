@@ -1,7 +1,5 @@
 This page describes how to use Caddy 2, which is a work-in-progress on the [v2 branch](https://github.com/caddyserver/caddy/tree/v2). See its [README](https://github.com/caddyserver/caddy/tree/v2#readme) to know how to download and build Caddy 2 for now.
 
-Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢 _Enterprise_.
-
 # Contents
 
 - [Command-line interface](#command-line-interface)
@@ -91,7 +89,7 @@ Features which are available in Caddy Enterprise are indicated with &nbsp;  🏢
 					- [http.handlers.vars](#httphandlersvars)
 			- [http/servers/errors](#httpserverserrors)
 			- [http/servers/tls_connection_policies](#httpserverstls_connection_policies)
-				- [tls.certificate_selection.enterprise](#tlscertificate_selectionenterprise)
+				- [tls.certificate_selection.custom](#tlscertificate_selectioncustom)
 			- [http/servers/automatic_https](#httpserversautomatic_https)
 		- [tls](#tls)
 			- [tls/certificates](#tlscertificates)
@@ -189,12 +187,12 @@ Prints the environment as seen by caddy. Can be useful when debugging init syste
 ```
 $ caddy adapt
 	--config <path>
-	--adapter <name>
+	[--adapter <name>]
 	[--pretty]
 	[--validate]
 ```
 
-Adapts a configuration to Caddy's native JSON config structure and writes the output to stdout, along with any warnings to stderr. If `--pretty` is specified, the output will be formatted with indentation for human readability. If `--validate` is specified, the adapted configuration will be loaded and provisioned to check for validity (but it will not actually start running the config).
+Adapts a configuration to Caddy's native JSON config structure and writes the output to stdout, along with any warnings to stderr. The default `--adapter` value is "caddyfile". If `--pretty` is specified, the output will be formatted with indentation for human readability. If `--validate` is specified, the adapted configuration will be loaded and provisioned to check for validity (but it will not actually start running the config).
 
 Note that a config which is successfully adapted may still fail validation. For an example of this, try this Caddyfile:
 
@@ -254,8 +252,8 @@ Spins up a quick but production-ready static file server. By default, the curren
 
 ```
 $ caddy reverse-proxy
-	[--from <addr>]
-	[--to <addr>]
+	--from <addr>
+	--to <addr>
 ```
 
 Spins up a quick but production-ready reverse proxy from `--from` address to the `--to` address. The addresses can be `host:port` format or a URL.
@@ -277,11 +275,9 @@ Default address: `localhost:2019`
 
 ## POST /load
 
-Sets Caddy's configuration. The response blocks until the reload completes or fails. Configuration changes are lightweight, efficient, and incur zero downtime.
+Sets Caddy's configuration. It blocks until the reload completes or fails. Configuration changes are lightweight, efficient, and incur zero downtime.
 
-The request's Content-Type header indiciates the config format provided in the request body. Usually, this should be `application/json` which represents Caddy's native config format. For another config format, specify the appropriate Content-Type so that the value after the forward slash `/` is the name of the config adapter to use. For example, when submitting a Caddyfile, use a value ending in `/caddyfile`; or for JSON 5, specify a value ending in `/json5`; etc.
-
-_Note for Enterprise users_: If you use the `/config/` endpoint to modify configuration, you MUST NOT mix its use with `/load` because `/load` lacks the capabilities for partial configuration changes, and mixing their use could lead to inconsistent configuration states.
+This endpoint supports different config formats using config adapters. The request's Content-Type header indiciates the config format used in the request body. Usually, this should be `application/json` which represents Caddy's native config format. For another config format, specify the appropriate Content-Type so that the value after the forward slash `/` is the name of the config adapter to use. For example, when submitting a Caddyfile, use a value like `text/caddyfile`; or for JSON 5, specify a value such as `application/json5`; etc.
 
 ### Example
 
@@ -311,8 +307,6 @@ $ curl -X POST "http://localhost:2019/stop"
 
 ## GET /config/[scope]
 
-🏢 _Enterprise_
-
 Exports Caddy's current configuration. Returns a JSON body. Any path appended to this endpoint will traverse the configuration and return only that scope.
 
 ### Examples
@@ -330,8 +324,6 @@ $ curl "http://localhost:2019/config/apps/http/servers/myserver/listen"
 
 ## POST /config/[scope]
 
-🏢 _Enterprise_
-
 Changes Caddy's configuration at the named scope to the JSON body of the request. If the named scope is an array, POST appends; if an object, it creates or replaces.
 
 ### Example
@@ -345,8 +337,6 @@ $ curl -X POST \
 
 
 ## PUT /config/[scope]
-
-🏢 _Enterprise_
 
 Changes Caddy's configuration at the named scope to the JSON body of the request. If the named scope is an array, PUT inserts; if an object, it strictly creates a new value.
 
@@ -362,8 +352,6 @@ $ curl -X PUT \
 
 ## PATCH /config/[scope]
 
-🏢 _Enterprise_
-
 Changes Caddy's configuration at the named scope to the JSON body of the request. PATCH strictly replaces an existing value or array element.
 
 ### Example
@@ -378,8 +366,6 @@ $ curl -X PUT \
 
 ## DELETE /config/[scope]
 
-🏢 _Enterprise_
-
 Changes Caddy's configuration at the named scope to the JSON body of the request. DELETE deletes the value at the named scope.
 
 ### Example
@@ -390,8 +376,6 @@ $ curl -X DELETE "http://localhost:2019/config/apps/http/servers/myserver"
 
 
 ## Using IDs in JSON
-
-🏢 _Enterprise_
 
 You can embed IDs in your JSON document for easier direct access to those parts of the JSON. Simply add a field called `"@id"` to an object and give it a unique name. For example, if you had a reverse proxy handler that you wanted to access frequently:
 
@@ -1518,7 +1502,8 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 			"header_name": "Server-ID"
 		},
 		"try_duration": "10s",
-		"try_interval": "250ms"
+		"try_interval": "250ms",
+		"retry_match": []
 	},
 	"health_checks": {
 		"active": {
@@ -1529,6 +1514,7 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 			"max_size": 1024,
 			"expect_status": 200,
 			"expect_body": ".*foobar.*"
+			"headers": {}
 		},
 		"passive": {
 			"max_fails": 3,
@@ -1554,11 +1540,12 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 ```
 
 - `transport`: The module for round-tripping requests. See below for options.
-- `circuit_breaker` (🏢 _Enterprise_): The module for short-circuiting before backends become unhealthy.
+- `circuit_breaker`: The module for short-circuiting before backends become unhealthy.
 - `load_balancing`: Configures load balancing among a group of hosts.
 - `load_balancing.selection_policy`: The module to use for selecting a host from a pool. See below for options.
 - `load_balancing.try_duration`: How long to try selecting available backends for each request if the next available host is down. By default, this retry is disabled. Clients may hang for this long while the load balancer tries to find an available upstream host.
 - `load_balancing.try_interval`: How long to wait between selecting the next host from the pool. Default is 250ms. Only relevant when a request to an upstream host fails. Be aware that setting this to 0 with a non-zero `try_duration` can cause the CPU to spin if all backends are down and latency is very low.
+- `load_balancing.retry_match`: A list of matcher sets that restricts with which requests retries are allowed. A request must match any of the given matcher sets in order to be retried if the connection to the upstream succeeded but the subsequent round-trip failed. If the connection to the upstream failed, a retry is always allowed. If unspecified, only GET requests will be allowed to be retried. Note that a retry is done with the next available host according to the load balancing policy.
 - `health_checks`: Configures active and passive health checks. Active health checks run in the background on a timer, whereas passive health checks monitor proxied requests.
 - `health_checks.active.path`: The URI path to use for health checks.
 - `health_checks.active.port`: The port to use (if different) for health checks.
@@ -1567,6 +1554,7 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 - `health_checks.active.max_size`: The maximum response body to download from the backend during a health check.
 - `health_checks.active.expect_status`: The HTTP status code to expect from a healthy backend.
 - `health_checks.active.expect_body`: A regular expression against which to match the response body of a healthy backend.
+- `health_checks.active.headers`: An object of headers (where the values are arrays of strings) to set on the request to the backend.
 - `health_checks.passive.fail_duration`: How long to remember a failed request to a backend. A duration > 0 enables passive health checking. Default is 0.
 - `health_checks.passive.max_fails`: The number of failed requests within the `fail_duration` window to consider a backend as "down". Must be >= 1; default is 1. Requires that `fail_duration` be > 0. 
 - `health_checks.passive.unhealthy_request_count`: Limits the number of simultaneous requests to a backend by marking the backend as "down" if it has this many concurrent requests or more.
@@ -1846,9 +1834,7 @@ Most users will not need this; it is an advanced configuration feature.
 - `client_authentication.trusted_ca_certs`: A list of base64 DER-encoded CA certificates against which to validate client certificates. Client certs which are not signed by any of these CAs will be rejected.
 - `client_authentication.trusted_leaf_certs`: A list of base64 DER-encoded client leaf certs to accept. If this list is not empty, client certs which are not in this list will be rejected.
 
-##### tls.certificate_selection.enterprise
-
-🏢 _Enterprise_
+##### tls.certificate_selection.custom
 
 Provides advanced certificate selection capabilities, when multiple certificates may satisfy a ClientHello's SNI value.
 
@@ -1856,7 +1842,7 @@ All fields which are specified will be used to match certificates in the cache. 
 
 ```json
 {
-	"policy": "enterprise",
+	"policy": "custom",
 	"serial_number": "",
 	"subject_organization": "",
 	"public_key_algorithm": "",
@@ -1968,8 +1954,6 @@ A special case, this instructs the TLS app to automate certificates for the spec
 
 
 ##### tls.certificates.pem_loader
-
-🏢 _Enterprise_
 
 Loads certificate and key pairs directly as presented in the config, without needing to access disk. This allows you to securely transmit private keys without having to persist them to storage; you can keep them entirely in memory.
 
@@ -2107,8 +2091,6 @@ Caddy's standard STEK provider module. It generates cyrptographically-secure key
 
 
 ##### tls.stek.distributed
-
-🏢 _Enterprise_
 
 A distributed STEK provider module. This allows Caddy to share STEKs among other instances in its cluster (those which use the same storage configuration), increasing performance and reducing connection latency when behind a load balancer.
 
