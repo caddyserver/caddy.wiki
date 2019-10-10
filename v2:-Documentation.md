@@ -1655,7 +1655,8 @@ Transport modules:
 		"client_certificate_file": "cert.pem",
 		"client_certificate_key_file": "key.pem",
 		"insecure_skip_verify": false,
-		"handshake_timeout": "2s"
+		"handshake_timeout": "2s",
+		"server_name": ""
 	},
 	"keep_alive": {
 		"enabled": true,
@@ -1682,6 +1683,7 @@ Transport modules:
 - `tls.client_certificate_key_file`: Path to the PEM private key file associated with the client certificate in `client_certificate_file`.
 - `tls.insecure_skip_verify`: If true, disables certificate verification. This is insecure, dangerous, and cancels the benefits of TLS. Use only for testing/development.
 - `tls.handshake_timeout`: Maximum time to establish TLS connection with the backend.
+- `tls.server_name`: Custom SNI value to use in the TLS handshake; overrides implicit inferred value.
 - `keep_alive`: TCP Keep-Alive configuration between the proxy and the backends.
 - `keep_alive.enabled`: If false, TCP Keep-Alive will be disabled. Each request will establish a new connection. Default is true (Keep-Alive enabled).
 - `keep_alive.probe_interval`: How often to probe for idleness.
