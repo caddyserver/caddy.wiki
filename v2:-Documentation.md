@@ -1621,7 +1621,7 @@ A highly flexible and configurable multi-host reverse proxy with load balancing,
 - `health_checks.passive.unhealthy_latency`: Count the request as failed if the response takes at least this long to receive.
 - `headers`: Mutates proxied request and response headers to and from the chosen upstream. Has the same structure as the [http.handlers.headers](#httphandlersheaders) module. Can use placeholders, including those set by this handler (see below).
 - `upstreams`: A list of backends (upstream hosts) to add to the pool. If there are multiple backends, requests will be load-balanced between them using the configured load balancing policy.
-- `upstreams.[n].dial`: The network address of the upstream in [Caddy's network address syntax](#httpserverslisten). Addresses which represent more than one host will be expanded to multiple upstreams.
+- `upstreams.[n].dial`: The network address of the upstream in [Caddy's network address syntax](#httpserverslisten). Must represent pricesely one socket (i.e. no port ranges). A valid network address either has a host and port, or is a unix socket address. Placeholders may be used to make the upstream dynamic, but be aware of the health check implications of this.
 - `upstreams.[n].max_requests`: The maximum number of simultaneous requests to allow to this host. If set, overrides the global `health_checks.passive.unhealthy_request_count`.
 
 During proxying, this module sets the following placeholders (which can be used both within and after this handler):
