@@ -651,7 +651,17 @@ request_header [<matcher>] [[+|-]<field> [<value|regexp>] [replacement]]
 
 ##### php_fastcgi
 
-Proxies requests to one or more FastCGI backends specially configured for PHP apps. It has the same syntax and options as [reverse_proxy](#reverse_proxy), but is shorthand for a configuration equivalent to this example:
+Proxies requests to one or more FastCGI backends specially configured for PHP apps. The most basic usage has this syntax:
+
+```
+php_fastcgi php-fpm:9000
+```
+
+That single line is sufficient and works for _most_ PHP scripts (replace `php-fpm:9000` with your php-fpm listener).
+
+If you have a Unix socket, use an address in the form `unix//path/to/socket`.
+
+This directive actually has the same syntax and options as [reverse_proxy](#reverse_proxy), but is shorthand for a configuration equivalent to this example (do not needlessly copy and paste this example; the directive above is recommended unless you need more fine-grained customization):
 
 ```
 # canonicalize URI trailing slash when index file present
@@ -677,12 +687,6 @@ reverse_proxy match:phpFiles php-fpm:9000 {
         split .php
     }
 }
-```
-
-Thus, the following single line is sufficient and works for _most_ PHP scripts (replace `php-fpm:9000` with your php-fpm listener):
-
-```
-php_fastcgi php-fpm:9000
 ```
 
 
@@ -2070,12 +2074,14 @@ The first matching policy will be used. Policies are matched by hostname (aka "d
 ```json
 {
 	"hosts": [],
-	"management": {}
+	"management": {},
+	"manage_sync": false
 }
 ```
 
 - `hosts`: The list of host names for which this policy should be applied. Omitting this field matches all hostnames. An empty list matches none.
 - `management`: The module to use for management.
+- `manage_sync`: If true, certificates will be initially obtained and renewed synchronously. This should only be used in interactive settings, because the first failure will cause an error that aborts startup. This makes it easier to troubleshoot problems when an administrator is present. Default is false.
 
 ##### tls.management.acme
 
