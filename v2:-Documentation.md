@@ -1405,10 +1405,10 @@ An authentication middleware. Rejects requests with HTTP 401 if the request is n
 - `providers`: A set of authentication providers. If none are specified, all requests will be unauthenticated.
 - `providers.http_basic`: An authentication provider using HTTP Basic Authentication.
 - `providers.http_basic.hash`: The algorithm with which the passwords are hashed. Can be `bcrypt` or `scrypt`. Default is `bcrypt`.
-- `providers.http_basic.hash.N`: scrypt's N parameter. If unset, a safe default is used.
-- `providers.http_basic.hash.r`: scrypt's r parameter. If unset, a safe default is used.
-- `providers.http_basic.hash.p`: scrypt's p parameter. If unset, a safe default is used.
-- `providers.http_basic.hash.key_length`: scrypt's key length parameter (in bytes). If unset, a safe default is used.
+- `providers.http_basic.hash.N`: scrypt's N parameter. If unset or 0, a safe default is used.
+- `providers.http_basic.hash.r`: scrypt's r parameter. If unset or 0, a safe default is used.
+- `providers.http_basic.hash.p`: scrypt's p parameter. If unset or 0, a safe default is used.
+- `providers.http_basic.hash.key_length`: scrypt's key length parameter (in bytes). If unset or 0, a safe default is used.
 - `providers.http_basic.accounts`: The list of accounts to authenticate.
 - `providers.http_basic.accounts.username`: A user's username.
 - `providers.http_basic.accounts.password`: The user's hashed password, base64-encoded.
