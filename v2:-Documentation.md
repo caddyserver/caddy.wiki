@@ -1352,13 +1352,23 @@ Properties in this module accept placeholders.
 	"handler": "rewrite",
 	"method": "FOO",
 	"uri": "/new/path?param=val",
-	"rehandle": false
+	"strip_path_prefix": "",
+	"strip_path_suffix": "",
+	"rehandle": false,
+	"http_redirect": 307
 }
 ```
 
 - `method`: Changes the request's HTTP verb.
 - `uri`: Changes the request's URI.
+- `strip_path_prefix`: Strips the given prefix from the beginning of the URI path.
+- `strip_path_suffix`: Strips the given suffix from the end of the URI path.
 - `rehandle`: If true, the request will sent for rehandling after rewriting.
+- `http_redirect`: If set to a 3xx HTTP status code and if the URI was rewritten (changed), the handler will issue a simple HTTP redirect to the new URI using the given status code.
+
+The `rehandle` and `http_redirect` properties are mutually exclusive (you cannot both rehandle and issue a redirect).
+
+These rewrite properties are applied to a request in this order: `method`, `uri`, `strip_path_prefix`, `strip_path_suffix`.
 
 
 ##### http.handlers.markdown
