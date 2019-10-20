@@ -922,7 +922,7 @@ A map of server ID (of your choice) to its configuration object. Each server is 
 }
 ```
 
-- `listen`: The list of listener addresses to bind to.
+- `listen`: The array of listener addresses to bind to.
 - `read_timeout`: How long to allow reading an HTTP request.
 - `read_header_timeout`: How long to allow reading an HTTP request header.
 - `write_timeout`: How long to allow writing an HTTP response.
@@ -938,17 +938,29 @@ A map of server ID (of your choice) to its configuration object. Each server is 
 
 #### http/servers/listen
 
-Listener addresses take on the following form:
+Listener addresses have the following form:
 
-	network/host:port-range
+	network/address
 
-For example:
+The network name is anything that [Go's `net` package](https://golang.org/pkg/net) recognizes, and is optional. The default network is `tcp`. If a network is specified, a single forward slash `/` is used to separate the network and the address.
+
+The address portion may any of these forms:
+
+- `host`
+- `host:port`
+- `:port`
+- `/path/to/socket`
+
+The host may be any hostname, resolvable domain name, or IP address. The port may be a single value (`:8080`) or a range (`:8080-8085`). A port range will be multiplied into singular addresses. (Not all config parameters accept multiple ports.)
+
+Valid examples:
 
 	:8080
 	127.0.0.1:8080
 	localhost:8080
 	localhost:8080-8085
 	tcp/localhost:8080
+	tcp/localhost:8080-8085
 	udp/localhost:9005
 	unix//path/to/socket
 
