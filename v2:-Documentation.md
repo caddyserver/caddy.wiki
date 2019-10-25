@@ -52,6 +52,9 @@ This page describes how to use Caddy 2, which is a work-in-progress on the [v2 b
 				- [try_files](#try_files)
 - [Config structure](#config-structure)
 	- [admin](#admin)
+	- [logging](#logging)
+		- [writers](#caddyloggingwriters)
+		- [encoders](#caddyloggingencoders)
 	- [storage](#storage)
 		- [caddy.storage.file_system](#caddystoragefile_system)
 	- [apps](#apps)
@@ -830,6 +833,7 @@ At the top level, you'll find properties needed for Caddy's basic functionality:
 ```json
 {
 	"admin": {},
+	"logging": {},
 	"storage": {},
 	"apps": {}
 }
@@ -846,6 +850,145 @@ Configures the administration endpoint.
 ```
 
 - `listen`: the address to which the admin endpoint's listener should bind itself. Can be [any single network address](#httpserverslisten) that can be parsed by Caddy.
+
+
+
+## logging
+
+Configures Caddy logs.
+
+```json
+{
+	"sink": {
+		"writer": {}
+	},
+	"logs": {
+		"default": {
+			"writer": {},
+			"encoder": {},
+			"level": "info",
+			"sampling": {
+				"interval": "1s",
+				"first": 100,
+				"thereafter" 100
+			},
+			"allow_modules": [],
+			"deny_modules": []
+		}
+	}
+}
+```
+
+- `sink`: Configures log emissions made by Go's global `log` package logger. This is typically where third-party libraries and dependencies which do not support Caddy's logging facilities will emit their logs.
+- `sink.writer`: The logging writer for the sink logs.
+- `logs`: User-defined logs. All logs defined in this object, including "default", have the same structure and features, so the documentation explains that structure using `logs.default`.
+- `logs.default`: As a special case, the default Caddy logs. All logs will be emitted to this logger by default.
+- `logs.default.level`: The lowest level entries to add to the log.
+- `logs.default.sampling`: Configures log entry sampling, useful for improving performance on extremely high pressure servers.
+- `logs.default.sampling.interval`: The window over which to conduct sampling.
+- `logs.default.sampling.first`: Log this many entries within a given level and message for each interval.
+- `logs.default.sampling.thereafter`: If more entries with the same level and message are seen during the same interval, keep one in this many entries until the end of the interval.
+- `logs.default.allow_modules`: Allow modules within this namespace to emit logs here. Mutually exclusive with `deny_modules`.
+- `logs.default.deny_modules`: Deny modules within this namespace from emitting logs here. Mutually exclusive with `allow_modules`.
+
+If both `allow_modules` and `deny_modules` are populated, longer namespaces have priority. If neither are populated, all logs are emitted.
+
+### caddy.logging.writers
+
+Writers are where logs get written. Because these are modular, you can write your logs to anything, anywhere!
+
+#### caddy.logging.writers.stdout
+
+Emits logs to standard output.
+
+```json
+{
+	"output": "stdout"
+}
+```
+
+#### caddy.logging.writers.stderr
+
+Emits logs to standard error. This is the default writer.
+
+```json
+{
+	"output": "stderr"
+}
+```
+
+#### caddy.logging.writers.file 
+
+Writes logs to a local file, optionally with automatic log rolling. Log rolling is enabled by default just in case, but can be disabled if you have an external service rotating logs. Most use cases will only need to specify a filename, since other defaults are reasonable.
+
+```json
+{
+	"output": "file",
+	"filename": "",
+	"roll": true,
+	"roll_gzip": true,
+	"roll_local_time": false,
+	"roll_size_mb": 100,
+	"roll_keep": 10,
+	"roll_keep_days": 90
+}
+```
+
+- `filename`: The name of the log file.
+- `roll`: Enables log rolling (default).
+- `roll_gzip`: Enables compression of rolled logs (default).
+- `roll_local_time`: Whether to use local times in rotated log filenames.
+- `roll_size_mb`: Size of a log file in MB at which it will be rotated.
+- `roll_keep`: Keep this many rolled log files.
+- `roll_keep_days`: How many days to keep rolled files.
+
+
+### caddy.logging.encoders
+
+Encoders determine how log entries are encoded (formatted).
+
+#### caddy.logging.encoders.console
+
+Formats log enties for human readability on the console.
+
+(TODO)
+
+#### caddy.logging.encoders.filter
+
+This encoder merely filters fields in logs. It wraps an underlying encoder which does the actual processing.
+
+(TODO)
+
+##### caddy.logging.encoders.filter.delete
+
+This filter deletes the field from the log entry.
+
+(TODO)
+
+##### caddy.logging.encoders.filter.ip_mask
+
+This filter masks IP addresses.
+
+(TODO)
+
+#### caddy.logging.encoders.json
+
+JSON formatted logs. There is one JSON document per line/entry.
+
+(TODO)
+
+#### caddy.logging.encoders.logfmt
+
+Logfmt: https://www.brandur.org/logfmt 
+
+(TODO)
+
+#### caddy.logging.encoders.string
+
+An encoder that will write an entry that consists exclusively of a single field in the log. This is useful if a particular field in the log entry is already formatted the way you want.
+
+(TODO)
+
 
 ## storage
 
