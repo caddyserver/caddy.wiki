@@ -870,7 +870,7 @@ Configures Caddy logs.
 			"sampling": {
 				"interval": "1s",
 				"first": 100,
-				"thereafter" 100
+				"thereafter": 100
 			},
 			"allow_modules": [],
 			"deny_modules": []
@@ -883,6 +883,8 @@ Configures Caddy logs.
 - `sink.writer`: The logging writer for the sink logs.
 - `logs`: User-defined logs. All logs defined in this object, including "default", have the same structure and features, so the documentation explains that structure using `logs.default`.
 - `logs.default`: As a special case, the default Caddy logs. All logs will be emitted to this logger by default.
+- `logs.default.writer`: The log writer module.
+- `logs.default.encoder`: The log encoder module.
 - `logs.default.level`: The lowest level entries to add to the log.
 - `logs.default.sampling`: Configures log entry sampling, useful for improving performance on extremely high pressure servers.
 - `logs.default.sampling.interval`: The window over which to conduct sampling.
@@ -955,39 +957,83 @@ Formats log enties for human readability on the console.
 
 #### caddy.logging.encoders.filter
 
-This encoder merely filters fields in logs. It wraps an underlying encoder which does the actual processing.
+This encoder merely filters fields in logs. It wraps an underlying encoder which does the actual processing. You must define the wrapped encoder.
 
-(TODO)
+```json
+{
+	"format": "filter",
+	"fields": {
+		"name": {}
+	},
+	"wrap": {}
+}
+```
+
+- `fields`: A map of fields to the filter to apply to that field. Nested fields (fields which are contained within others, as is common when logging objects) can be denoted with `>`, so for example, `request>remote_addr` refers to the "remote_addr" field within the "request" object.
+- `wrap`: The underlying encoder to use.
 
 ##### caddy.logging.encoders.filter.delete
 
 This filter deletes the field from the log entry.
 
-(TODO)
+```json
+{
+	"filter": "delete"
+}
+```
 
 ##### caddy.logging.encoders.filter.ip_mask
 
 This filter masks IP addresses.
 
-(TODO)
+```json
+{
+	"filter": "ip_mask",
+	"ipv4_cidr": 0,
+	"ipv6_cidr": 0
+}
+```
+
+- `ipv4_cidr`: The CIDR prefix (number of bits) to mask on IPv4 addresses.
+- `ipv6_cidr`: The CIDR prefix (number of bits) to mask on IPv6 addresses.
 
 #### caddy.logging.encoders.json
 
 JSON formatted logs. There is one JSON document per line/entry.
 
+```json
+{
+	"format": "json"
+}
+```
+
 (TODO)
 
 #### caddy.logging.encoders.logfmt
 
-Logfmt: https://www.brandur.org/logfmt 
+Formats each structured log entry as [logfmt](https://www.brandur.org/logfmt). Note that this format does not support complex types, so objects and maps cannot be encoded.
 
-(TODO)
+```json
+{
+	"format": "logfmt"
+}
+```
+
 
 #### caddy.logging.encoders.string
 
 An encoder that will write an entry that consists exclusively of a single field in the log. This is useful if a particular field in the log entry is already formatted the way you want.
 
-(TODO)
+```json
+{
+	"format": "string",
+	"field": "",
+	"fallback": {}
+}
+```
+
+- `field`: The name of the field to use its value as the log entry.
+- `fallback`: An encoder to use if the specified field does not exist or cannot be used. Note that this can lead to mixed encodings in your log file.
 
 
 ## storage
