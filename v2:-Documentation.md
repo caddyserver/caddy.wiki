@@ -79,7 +79,7 @@ This page describes how to use Caddy 2, which is a work-in-progress on the [v2 b
 			- [http/servers/handle](#httpservershandle)
 				- Middleware (non-terminating handlers):
 					- [http.handlers.headers](#httphandlersheaders)
-					- [http.handlers.headers](#httphandlerslog)
+					- [http.handlers.log](#httphandlerslog)
 					- [http.handlers.rewrite](#httphandlersrewrite)
 					- [http.handlers.markdown](#httphandlersmarkdown)
 					- [http.handlers.authentication](#httphandlersauthentication)
