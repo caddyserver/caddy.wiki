@@ -79,7 +79,6 @@ This page describes how to use Caddy 2, which is a work-in-progress on the [v2 b
 			- [http/servers/handle](#httpservershandle)
 				- Middleware (non-terminating handlers):
 					- [http.handlers.headers](#httphandlersheaders)
-					- [http.handlers.log](#httphandlerslog)
 					- [http.handlers.rewrite](#httphandlersrewrite)
 					- [http.handlers.markdown](#httphandlersmarkdown)
 					- [http.handlers.authentication](#httphandlersauthentication)
@@ -1594,20 +1593,6 @@ Response header operations can be conditioned upon response status code and/or o
 - `response.require`: Defer response header operations until they are written, and only if these criteria are met.
 - `response.require.status_code`: Apply response header changes if the status code matches one of these values. Can be a single digit to apply to all statuses in that class (i.e. `2` means all `2xx` status codes) or a full status code (e.g. `404`).
 - `response.require.headers`: Apply response header changes if the given response headers have the given value(s).
-
-
-##### http.handlers.log
-
-Logs the HTTP request.
-
-```json
-{
-	"handler": "log",
-	"logger_name": ""
-}
-```
-
-- `logger_name`: An optional name to give this logger. By default, each Caddy module has its own logger named the same as its module. This name will be appended to this logger which can be used to differentiate it from other log handlers, which is useful when including or excluding loggers from specific logs you have defined.
 
 
 ##### http.handlers.rewrite
