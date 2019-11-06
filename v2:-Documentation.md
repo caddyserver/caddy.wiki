@@ -585,7 +585,7 @@ Creates a matcher. Multiple matchers are AND'ed.
 matcher <name> {
 	host <hosts...>
 	path <paths...>
-	path_regexp <regexp>
+	path_regexp [<name>] <regexp>
 	method <methods...>
 	query <key=val...>
 	header <field> <value>
