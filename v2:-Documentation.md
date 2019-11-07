@@ -1988,7 +1988,7 @@ Transport modules:
 	"protocol": "fastcgi",
 	"root": "/var/www/mysite",
 	"split_path": ".php",
-	"env": [["key", "value"]]
+	"env": {"key": "value"}
 }
 ```
 
