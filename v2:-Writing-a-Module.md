@@ -290,10 +290,10 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/caddyserver/caddy"
-	"github.com/caddyserver/caddy/config/caddyfile"
-	"github.com/caddyserver/caddy/config/httpcaddyfile"
-	"github.com/caddyserver/caddy/modules/caddyhttp"
+	"github.com/caddyserver/caddy/v2"
+	"github.com/caddyserver/caddy/v2/config/caddyfile"
+	"github.com/caddyserver/caddy/v2/config/httpcaddyfile"
+	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 )
 
 func init() {
