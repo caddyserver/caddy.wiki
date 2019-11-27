@@ -746,6 +746,9 @@ reverse_proxy [<matcher>] [<upstreams...>] {
     unhealthy_status <status>
     unhealthy_latency <duration>
 
+	# streaming
+    flush_interval <duration>
+
     # header manipulation
     header_up   [+|-]<field> [<value|regexp> [<replacement>]]
     header_down [+|-]<field> [<value|regexp> [<replacement>]]
