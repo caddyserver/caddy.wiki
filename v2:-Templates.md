@@ -134,10 +134,6 @@ The resulting front matter will be made available like so:
 - `.Body` to access the body after the front matter, for example: `{{markdown $parsed.Body}}`
 
 
-```
-{{markdown "My _markdown_ text"}}
-```
-
 ### `stripHTML`
 
 Removes HTML from a string.
