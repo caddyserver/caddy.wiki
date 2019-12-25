@@ -631,7 +631,7 @@ matcher <name> {
 		root <paths>
 		try_files <files>
 		try_policy first_exist|smallest_size|largest_size|most_recent_modified
-    }
+	}
 }
 ```
 
