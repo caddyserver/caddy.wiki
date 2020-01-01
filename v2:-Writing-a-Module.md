@@ -1,3 +1,16 @@
+### THESE DOCS ARE MOVING.
+
+### Please visit this page on our NEW documentation site: https://caddyserver.com/docs/extending-caddy
+
+**The new site is still a work-in-progress. Please be patient if you encounter errors. Thank you for understanding.**
+
+---------------
+---------------
+---------------
+
+**OBSOLETE DOCS**
+
+
 Extending Caddy 2 is easy because of Caddy's modular architecture.
 
 NOTE: Caddy 2 is not yet a stable 2.0 release, so breaking changes are still possible. We will try to minimize them but please stay attentive just in case. :)
