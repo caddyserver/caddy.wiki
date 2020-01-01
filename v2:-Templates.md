@@ -1,3 +1,15 @@
+### THESE DOCS ARE MOVING.
+
+### Please visit this page on our NEW documentation site: https://caddyserver.com/docs/json/apps/http/servers/errors/routes/handle/templates/
+
+**The new site is still a work-in-progress. Please be patient if you encounter errors. Thank you for understanding.**
+
+---------------
+---------------
+---------------
+
+
+
 Caddy 2 features an improved [templates middleware](https://github.com/caddyserver/caddy/wiki/v2:-Documentation#httphandlerstemplates).
 
 ### `Sprig Functions`
