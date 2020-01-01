@@ -1,4 +1,16 @@
-**These docs are the temporary home for Caddy 2 while it is in beta.** The final version of these docs will be hosted on the Caddy website.
+### THESE DOCS ARE MOVING.
+
+### Please visit our NEW documentation site: https://caddyserver.com/docs/
+
+**The new site is still a work-in-progress. Please be patient if you encounter errors. Thank you for understanding.**
+
+The new site does not yet have v2 Caddyfile documentation, as the v2 Caddyfile is rapidly changing in preparation for a stable release. The Caddyfile will probably be the last thing to be finalized before the release candidates.
+
+---------------
+---------------
+---------------
+
+**OBSOLETE DOCS**
 
 This page describes how to use Caddy 2, which is a work-in-progress on the [v2 branch](https://github.com/caddyserver/caddy/tree/v2). See its [README](https://github.com/caddyserver/caddy/tree/v2#readme) to know how to download and build Caddy 2 for now.
 
