@@ -10,7 +10,6 @@ This wiki is for developers. If you are trying to learn how to use Caddy, please
 ### Version 2
 
 - [Caddy 2 Documentation](https://caddyserver.com/docs/)
-- [Caddy 2 Documentation (old)](https://github.com/caddyserver/caddy/wiki/v2:-Documentation)
 - [Example of building a config from scratch](https://github.com/caddyserver/caddy/wiki/v2:-Config-from-Scratch)
 - [Caddyfile examples](https://github.com/caddyserver/caddy/wiki/v2:-Caddyfile-examples)
 
