@@ -12,7 +12,7 @@ There are different kinds of plugins you can write:
 - **[Directives](https://github.com/caddyserver/caddy/wiki/Writing-a-Plugin:-Directives)** - A directive for the Caddyfile
 - **[HTTP Middleware](https://github.com/caddyserver/caddy/wiki/Writing-a-Plugin:-HTTP-Middleware)** - A function that handles HTTP requests, usually invoked by a Caddyfile directive
 - **[Caddyfile Loader](https://github.com/caddyserver/caddy/wiki/Writing-a-Plugin:-Caddyfile-Loader)** - Customize how the Caddyfile is loaded
-- **[DNS Provider](https://github.com/caddyserver/wiki/Writing-a-Plugin:-DNS-Provider)** - Make ACME's DNS challenge compatible with your DNS provider
+- **[DNS Provider](https://github.com/caddyserver/caddy/wiki/Writing-a-Plugin:-DNS-Provider)** - Make ACME's DNS challenge compatible with your DNS provider
 - **Listener Middleware** - Wrap a net.Listener with your own Listener to do something at the transport or protocol layer
 - **Event Hook** - Execute a function when the Caddy process emits certain events
 - **[Cluster Support](https://github.com/caddyserver/caddy/wiki/Writing-a-Plugin:-Cluster-Support)** - Storage backends that enable sharing resources behind load balancers or in a cluster
