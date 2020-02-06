@@ -1,3 +1,9 @@
+<br><br>
+
+# THIS DOCUMENTATION IS OLD (v1). [Caddy 2 instructions are here.](https://caddyserver.com/docs/extending-caddy)
+
+<br><br><br><br>
+
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 Caddy can be extended with _plugins_. Plugins add missing functionality to Caddy. They are "plugged in" at compile-time.
