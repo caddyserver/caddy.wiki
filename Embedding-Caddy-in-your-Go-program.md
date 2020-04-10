@@ -1,3 +1,9 @@
+## This page is obsolete.
+
+**This is about Caddy 1. Caddy 2 can also be used as a library, but this is very uncommon; and [the API](https://pkg.go.dev/github.com/caddyserver/caddy/v2?tab=doc) is different.**
+
+---
+
 You can use Caddy as a library in your Go program. This is useful if your Go app needs more than just Go's basic static file server or reverse proxy. You can even take advantage of Caddy's graceful restart functionality when you need to reload your program.
 
 You just need the [caddy](https://godoc.org/github.com/mholt/caddy) package. The linked godoc has instructions.
