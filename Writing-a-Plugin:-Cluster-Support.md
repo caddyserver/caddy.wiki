@@ -1,3 +1,9 @@
+# This page is obsolete.
+
+It is about Caddy v1.
+
+---
+
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 Caddy can work well behind load balancers or in any fleet configuration, including the use and synchronization of shared TLS resources such as certificates, OCSP staples, etc.
