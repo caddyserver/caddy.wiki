@@ -1,3 +1,10 @@
+# This page is obsolete.
+
+It is about Caddy v1.
+
+---
+
+
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 You can customize how Caddy loads the Caddyfile. This is useful if you manage your server configuration with external tools or services and you want to get the Caddyfile from them dynamically. If you play your cards right, you can even have Caddy reload the Caddyfile when it changes upstream.
