@@ -1,3 +1,7 @@
+**This page is about Caddy v1. Caddy 2's compatibility guarantee will be published soon.**
+
+---
+
 Caddy 1 must remain backwards-compatible. This document defines and describes what breaking changes are, and the expectation users can have regarding compatibility on the v1 tree.
 
 - It is expected that a v1 Caddy instance may be upgraded to any newer v1 Caddy instance without requiring changes to its configuration, system, or environment to maintain the current, desired behavior.
