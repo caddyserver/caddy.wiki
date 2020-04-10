@@ -1,4 +1,8 @@
+# This page is obsolete.
+
 **Caddy is deprecating its QUIC (gQUIC) experiment, but is gaining first-class experimental support for IETF-draft HTTP/3 in Caddy 2. Please use Caddy 2 to try HTTP/3.**
+
+Many of these instructions are no longer applicable in cutting-edge browsers (April 2020).
 
 Original docs:
 
