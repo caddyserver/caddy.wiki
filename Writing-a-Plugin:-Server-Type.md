@@ -1,3 +1,9 @@
+# This page is obsolete.
+
+It is about Caddy v1.
+
+---
+
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 Caddy ships with an HTTP server, but you can implement other server types and plug them into Caddy. Other server types could be SSH, SFTP, TCP, something else used internally, etc.
