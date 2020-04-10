@@ -1,4 +1,6 @@
-**[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
+# This page is obsolete.
+
+---
 
 This page describes how to publish your plugin to the [download page](https://caddyserver.com/download) on Caddy's website.
 
