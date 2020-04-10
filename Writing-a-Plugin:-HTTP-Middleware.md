@@ -1,3 +1,9 @@
+# This page is obsolete.
+
+It is about Caddy v1.
+
+---
+
 **[Join the Caddy Community Forum](https://caddy.community) to chat with other Caddy developers!**
 
 This page describes how to write a plugin that adds middleware to the HTTP server.
