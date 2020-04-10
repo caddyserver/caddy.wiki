@@ -1,3 +1,9 @@
+## This page is obsolete.
+
+**This is only for Caddy 1; Caddy 2 has instructions on the README.**
+
+---
+
 You can build Caddy from source and plug in plugins without having to use the build server and without changing Caddy's source code! You need [Go installed](https://golang.org/doc/install).
 
 1. [Install Go](https://golang.org/doc/install) if you don't have it already.
