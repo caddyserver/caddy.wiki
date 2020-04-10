@@ -1,3 +1,5 @@
+# This page is obsolete.
+
 So far, there are two confirmed ways to run Caddy on Android: Termux and adb. (If you find another way, please add your instructions!) If you set up your router to forward ports, you should be able to serve live sites with Caddy straight from your phone or tablet. Pretty cool!
 
 # Using [Termux](https://termux.com/) (root not required)
